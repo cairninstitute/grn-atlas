@@ -1,0 +1,101 @@
+{
+  "generated_at": "2026-11-06T06:36:53.396049+00:00",
+  "model_version": "perturbation-calibration-v1",
+  "leakage_controls": [
+    "literature_curated observations are excluded from consensus generation",
+    "truth is restricted to measured interactions and independently direct-signed evidence",
+    "conflicting recipient truth is excluded",
+    "perturbation datasets and truth sources must be disjoint",
+    "release gates are evaluated separately by species and predicted sign"
+  ],
+  "excluded_overlaps": {
+    "conflicting_truth": 1
+  },
+  "thresholds": {
+    "minimum_cases": 50,
+    "minimum_precision": 0.8,
+    "minimum_lift_over_class_base_rate": 0.02,
+    "wilson_lower_must_exceed_base_rate": true
+  },
+  "overall": {
+    "cases": 2819,
+    "accuracy": 0.5857,
+    "species_majority_baseline": 0.8361,
+    "passes_global_baseline": false
+  },
+  "classes": [
+    {
+      "species": "arabidopsis",
+      "relation_type": "activation",
+      "cases": 49,
+      "agreements": 48,
+      "precision": 0.9796,
+      "baseline_rate": 0.9123,
+      "lift": 0.0673,
+      "wilson_lower_95": 0.8931,
+      "gate_pass": false
+    },
+    {
+      "species": "arabidopsis",
+      "relation_type": "repression",
+      "cases": 8,
+      "agreements": 4,
+      "precision": 0.5,
+      "baseline_rate": 0.0877,
+      "lift": 0.4123,
+      "wilson_lower_95": 0.2152,
+      "gate_pass": false
+    },
+    {
+      "species": "human",
+      "relation_type": "activation",
+      "cases": 1497,
+      "agreements": 1310,
+      "precision": 0.8751,
+      "baseline_rate": 0.8362,
+      "lift": 0.0389,
+      "wilson_lower_95": 0.8574,
+      "gate_pass": true
+    },
+    {
+      "species": "human",
+      "relation_type": "repression",
+      "cases": 1219,
+      "agreements": 258,
+      "precision": 0.2116,
+      "baseline_rate": 0.1638,
+      "lift": 0.0478,
+      "wilson_lower_95": 0.1896,
+      "gate_pass": false
+    },
+    {
+      "species": "mouse",
+      "relation_type": "activation",
+      "cases": 27,
+      "agreements": 23,
+      "precision": 0.8519,
+      "baseline_rate": 0.7391,
+      "lift": 0.1127,
+      "wilson_lower_95": 0.6752,
+      "gate_pass": false
+    },
+    {
+      "species": "mouse",
+      "relation_type": "repression",
+      "cases": 19,
+      "agreements": 8,
+      "precision": 0.4211,
+      "baseline_rate": 0.2609,
+      "lift": 0.1602,
+      "wilson_lower_95": 0.2314,
+      "gate_pass": false
+    }
+  ],
+  "supported_classes": [
+    {
+      "species": "human",
+      "relation_type": "activation"
+    }
+  ],
+  "interpretation": "A failed class remains exploratory. Perturbation response may be indirect or context-specific and is not promoted as a global regulatory sign."
+}

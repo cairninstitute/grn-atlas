@@ -1,0 +1,28 @@
+{
+    "species": 8,
+    "species_list": [
+        "arabidopsis",
+        "human",
+        "mouse",
+        "pepper",
+        "petunia",
+        "potato",
+        "rice",
+        "tomato"
+    ],
+    "genes": 142253,
+    "interactions": 4223246,
+    "analysis_layers": {
+        "directed_inferred_edges": 600000,
+        "celltype_regulatory_edges": 1295130,
+        "perturbation_observations": 2111309,
+        "orthology_transfer_candidates": 50644,
+        "chromatin_peaks": 176531,
+        "structural_binding_predictions": 5888
+    },
+    "databases": [
+        "TRRUST",
+        "PlantRegMap"
+    ],
+    "version": "1.0.0"
+}

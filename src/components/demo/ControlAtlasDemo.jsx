@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { fetchWithFallback } from '../../services/staticFallback';
 import '../../styles/ControlAtlasDemo.css';
 
 const SPECIES = ['arabidopsis', 'human', 'mouse', 'tomato', 'petunia', 'rice', 'pepper', 'potato'];
@@ -145,21 +146,23 @@ export default function ControlAtlasDemo({ onBack, onOpenControl }) {
   const [error, setError] = useState(null);
 
   useEffect(() => {
-    const controller = new AbortController();
+    let cancelled = false;
     Promise.all([
-      fetch('/api/v1/stats', { signal: controller.signal }).then((response) => response.json()),
-      fetch('/api/v1/evidence/external/summary', { signal: controller.signal }).then((response) => response.json()),
-      ...SPECIES.map((species) => fetch(`/api/v1/network/feedback-control/${species}/latest`, {
-        signal: controller.signal,
-      }).then((response) => response.ok ? response.json() : null)),
+      fetchWithFallback('/api/v1/stats', 'stats.json'),
+      fetchWithFallback('/api/v1/evidence/external/summary', 'evidence-summary.json'),
+      ...SPECIES.map((sp) => fetchWithFallback(
+        `/api/v1/network/feedback-control/${sp}/latest`,
+        `feedback-control-${sp}.json`
+      )),
     ]).then(([statsResult, evidenceResult, ...feedbackResults]) => {
+      if (cancelled) return;
       setStats(statsResult);
       setEvidence(evidenceResult);
-      setFeedback(Object.fromEntries(SPECIES.map((species, index) => [species, feedbackResults[index]])));
+      setFeedback(Object.fromEntries(SPECIES.map((sp, i) => [sp, feedbackResults[i]])));
     }).catch((requestError) => {
-      if (requestError.name !== 'AbortError') setError(requestError.message);
+      if (!cancelled) setError(requestError.message);
     });
-    return () => controller.abort();
+    return () => { cancelled = true; };
   }, []);
 
   const evidenceLayers = useMemo(() => {

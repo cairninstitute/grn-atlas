@@ -1,0 +1,745 @@
+{
+    "species": null,
+    "evidence": [
+        {
+            "source": "AGRIS AtRegNet",
+            "species": "arabidopsis",
+            "evidence_layer": "direct_signed",
+            "relation_type": "activation",
+            "count": 3338
+        },
+        {
+            "source": "AGRIS AtRegNet",
+            "species": "arabidopsis",
+            "evidence_layer": "direct_signed",
+            "relation_type": "repression",
+            "count": 602
+        },
+        {
+            "source": "AGRIS AtRegNet expanded",
+            "species": "arabidopsis",
+            "evidence_layer": "direct_signed",
+            "relation_type": "activation",
+            "count": 4525
+        },
+        {
+            "source": "AGRIS AtRegNet expanded",
+            "species": "arabidopsis",
+            "evidence_layer": "direct_signed",
+            "relation_type": "repression",
+            "count": 1351
+        },
+        {
+            "source": "AGRIS AtRegNet expanded",
+            "species": "arabidopsis",
+            "evidence_layer": "direct_unsigned",
+            "relation_type": "regulation",
+            "count": 702
+        },
+        {
+            "source": "ChIP-Atlas",
+            "species": "arabidopsis",
+            "evidence_layer": "direct_unsigned",
+            "relation_type": "regulation",
+            "count": 16872
+        },
+        {
+            "source": "ChIP-Atlas",
+            "species": "human",
+            "evidence_layer": "direct_unsigned",
+            "relation_type": "regulation",
+            "count": 659494
+        },
+        {
+            "source": "ChIP-Atlas",
+            "species": "mouse",
+            "evidence_layer": "direct_unsigned",
+            "relation_type": "regulation",
+            "count": 181137
+        },
+        {
+            "source": "CollecTRI",
+            "species": "human",
+            "evidence_layer": "direct_signed",
+            "relation_type": "activation",
+            "count": 35472
+        },
+        {
+            "source": "CollecTRI",
+            "species": "human",
+            "evidence_layer": "direct_signed",
+            "relation_type": "regulation",
+            "count": 4481
+        },
+        {
+            "source": "CollecTRI",
+            "species": "human",
+            "evidence_layer": "direct_signed",
+            "relation_type": "repression",
+            "count": 5472
+        },
+        {
+            "source": "CollecTRI",
+            "species": "mouse",
+            "evidence_layer": "direct_signed",
+            "relation_type": "activation",
+            "count": 7273
+        },
+        {
+            "source": "CollecTRI",
+            "species": "mouse",
+            "evidence_layer": "direct_signed",
+            "relation_type": "regulation",
+            "count": 1002
+        },
+        {
+            "source": "CollecTRI",
+            "species": "mouse",
+            "evidence_layer": "direct_signed",
+            "relation_type": "repression",
+            "count": 813
+        },
+        {
+            "source": "ConnecTF experiment evidence",
+            "species": "arabidopsis",
+            "evidence_layer": "direct_unsigned",
+            "relation_type": "regulation",
+            "count": 3905466
+        },
+        {
+            "source": "ConnecTF experiment evidence",
+            "species": "arabidopsis",
+            "evidence_layer": "perturbation_signed",
+            "relation_type": "activation",
+            "count": 53053
+        },
+        {
+            "source": "ConnecTF experiment evidence",
+            "species": "arabidopsis",
+            "evidence_layer": "perturbation_signed",
+            "relation_type": "repression",
+            "count": 59088
+        },
+        {
+            "source": "ConnecTF experiment evidence",
+            "species": "rice",
+            "evidence_layer": "direct_unsigned",
+            "relation_type": "regulation",
+            "count": 4488
+        },
+        {
+            "source": "ConnecTF experiment evidence",
+            "species": "rice",
+            "evidence_layer": "perturbation_signed",
+            "relation_type": "activation",
+            "count": 1731
+        },
+        {
+            "source": "ConnecTF experiment evidence",
+            "species": "rice",
+            "evidence_layer": "perturbation_signed",
+            "relation_type": "repression",
+            "count": 1382
+        },
+        {
+            "source": "Conserved signed orthology",
+            "species": "arabidopsis",
+            "evidence_layer": "orthology_transferred",
+            "relation_type": "activation",
+            "count": 21
+        },
+        {
+            "source": "Conserved signed orthology",
+            "species": "arabidopsis",
+            "evidence_layer": "orthology_transferred",
+            "relation_type": "repression",
+            "count": 3
+        },
+        {
+            "source": "Conserved signed orthology",
+            "species": "human",
+            "evidence_layer": "orthology_transferred",
+            "relation_type": "activation",
+            "count": 2275
+        },
+        {
+            "source": "Conserved signed orthology",
+            "species": "human",
+            "evidence_layer": "orthology_transferred",
+            "relation_type": "repression",
+            "count": 962
+        },
+        {
+            "source": "Conserved signed orthology",
+            "species": "mouse",
+            "evidence_layer": "orthology_transferred",
+            "relation_type": "activation",
+            "count": 14777
+        },
+        {
+            "source": "Conserved signed orthology",
+            "species": "mouse",
+            "evidence_layer": "orthology_transferred",
+            "relation_type": "repression",
+            "count": 8096
+        },
+        {
+            "source": "Conserved signed orthology",
+            "species": "pepper",
+            "evidence_layer": "orthology_transferred",
+            "relation_type": "activation",
+            "count": 89
+        },
+        {
+            "source": "Conserved signed orthology",
+            "species": "pepper",
+            "evidence_layer": "orthology_transferred",
+            "relation_type": "repression",
+            "count": 91
+        },
+        {
+            "source": "Conserved signed orthology",
+            "species": "petunia",
+            "evidence_layer": "orthology_transferred",
+            "relation_type": "activation",
+            "count": 3845
+        },
+        {
+            "source": "Conserved signed orthology",
+            "species": "petunia",
+            "evidence_layer": "orthology_transferred",
+            "relation_type": "repression",
+            "count": 2054
+        },
+        {
+            "source": "Conserved signed orthology",
+            "species": "potato",
+            "evidence_layer": "orthology_transferred",
+            "relation_type": "activation",
+            "count": 2264
+        },
+        {
+            "source": "Conserved signed orthology",
+            "species": "potato",
+            "evidence_layer": "orthology_transferred",
+            "relation_type": "repression",
+            "count": 1041
+        },
+        {
+            "source": "Conserved signed orthology",
+            "species": "rice",
+            "evidence_layer": "orthology_transferred",
+            "relation_type": "activation",
+            "count": 414
+        },
+        {
+            "source": "Conserved signed orthology",
+            "species": "rice",
+            "evidence_layer": "orthology_transferred",
+            "relation_type": "repression",
+            "count": 254
+        },
+        {
+            "source": "Conserved signed orthology",
+            "species": "tomato",
+            "evidence_layer": "orthology_transferred",
+            "relation_type": "activation",
+            "count": 5272
+        },
+        {
+            "source": "Conserved signed orthology",
+            "species": "tomato",
+            "evidence_layer": "orthology_transferred",
+            "relation_type": "repression",
+            "count": 7662
+        },
+        {
+            "source": "DirectBinding",
+            "species": "arabidopsis",
+            "evidence_layer": "direct_unsigned",
+            "relation_type": "regulation",
+            "count": 179352
+        },
+        {
+            "source": "Expression Atlas reviewed perturbations",
+            "species": "rice",
+            "evidence_layer": "perturbation_signed",
+            "relation_type": "activation",
+            "count": 15
+        },
+        {
+            "source": "Expression Atlas reviewed perturbations",
+            "species": "rice",
+            "evidence_layer": "perturbation_signed",
+            "relation_type": "repression",
+            "count": 2
+        },
+        {
+            "source": "Perturbation sign consensus",
+            "species": "arabidopsis",
+            "evidence_layer": "perturbation_signed",
+            "relation_type": "activation",
+            "count": 8669
+        },
+        {
+            "source": "Perturbation sign consensus",
+            "species": "arabidopsis",
+            "evidence_layer": "perturbation_signed",
+            "relation_type": "repression",
+            "count": 11623
+        },
+        {
+            "source": "Perturbation sign consensus",
+            "species": "human",
+            "evidence_layer": "perturbation_signed",
+            "relation_type": "activation",
+            "count": 38115
+        },
+        {
+            "source": "Perturbation sign consensus",
+            "species": "human",
+            "evidence_layer": "perturbation_signed",
+            "relation_type": "repression",
+            "count": 47902
+        },
+        {
+            "source": "Perturbation sign consensus",
+            "species": "mouse",
+            "evidence_layer": "perturbation_signed",
+            "relation_type": "activation",
+            "count": 4547
+        },
+        {
+            "source": "Perturbation sign consensus",
+            "species": "mouse",
+            "evidence_layer": "perturbation_signed",
+            "relation_type": "repression",
+            "count": 4097
+        },
+        {
+            "source": "PlantTFDB",
+            "species": "arabidopsis",
+            "evidence_layer": "direct_unsigned",
+            "relation_type": "regulation",
+            "count": 679675
+        },
+        {
+            "source": "PlantTFDB",
+            "species": "rice",
+            "evidence_layer": "direct_unsigned",
+            "relation_type": "regulation",
+            "count": 32754
+        },
+        {
+            "source": "PlantTFDB",
+            "species": "tomato",
+            "evidence_layer": "direct_unsigned",
+            "relation_type": "regulation",
+            "count": 174247
+        },
+        {
+            "source": "ReMap",
+            "species": "arabidopsis",
+            "evidence_layer": "direct_unsigned",
+            "relation_type": "regulation",
+            "count": 116910
+        },
+        {
+            "source": "ReMap",
+            "species": "human",
+            "evidence_layer": "direct_unsigned",
+            "relation_type": "regulation",
+            "count": 437505
+        },
+        {
+            "source": "ReMap",
+            "species": "mouse",
+            "evidence_layer": "direct_unsigned",
+            "relation_type": "regulation",
+            "count": 121133
+        },
+        {
+            "source": "SIGNOR",
+            "species": "human",
+            "evidence_layer": "direct_signed",
+            "relation_type": "activation",
+            "count": 647
+        },
+        {
+            "source": "SIGNOR",
+            "species": "human",
+            "evidence_layer": "direct_signed",
+            "relation_type": "regulation",
+            "count": 74
+        },
+        {
+            "source": "SIGNOR",
+            "species": "human",
+            "evidence_layer": "direct_signed",
+            "relation_type": "repression",
+            "count": 249
+        },
+        {
+            "source": "SIGNOR",
+            "species": "mouse",
+            "evidence_layer": "direct_signed",
+            "relation_type": "activation",
+            "count": 183
+        },
+        {
+            "source": "SIGNOR",
+            "species": "mouse",
+            "evidence_layer": "direct_signed",
+            "relation_type": "regulation",
+            "count": 39
+        },
+        {
+            "source": "SIGNOR",
+            "species": "mouse",
+            "evidence_layer": "direct_signed",
+            "relation_type": "repression",
+            "count": 57
+        },
+        {
+            "source": "TFLink small-scale",
+            "species": "human",
+            "evidence_layer": "direct_unsigned",
+            "relation_type": "regulation",
+            "count": 16446
+        },
+        {
+            "source": "TFLink small-scale",
+            "species": "mouse",
+            "evidence_layer": "direct_unsigned",
+            "relation_type": "regulation",
+            "count": 1431
+        },
+        {
+            "source": "UniBind",
+            "species": "arabidopsis",
+            "evidence_layer": "direct_unsigned",
+            "relation_type": "regulation",
+            "count": 12000
+        },
+        {
+            "source": "UniBind",
+            "species": "human",
+            "evidence_layer": "direct_unsigned",
+            "relation_type": "regulation",
+            "count": 114367
+        },
+        {
+            "source": "UniBind",
+            "species": "mouse",
+            "evidence_layer": "direct_unsigned",
+            "relation_type": "regulation",
+            "count": 36752
+        }
+    ],
+    "import_runs": [
+        {
+            "source": "Expression Atlas reviewed perturbations",
+            "version": "manifest-v1",
+            "url": "https://www.ebi.ac.uk/gxa/",
+            "fetched_at": "2026-11-06T14:49:27.650559+00:00",
+            "sha256": "code:955102b03ef0879029a6aa54bfde58fc66fea1dc806658a084136e0056dc7efd",
+            "status": "complete",
+            "counts": {
+                "contrasts_loaded": 1,
+                "input": 38866,
+                "invalid_result": 416,
+                "observations": 4824,
+                "stored": 17,
+                "unmapped_or_self": 33626,
+                "unmapped_regulator": 1
+            }
+        },
+        {
+            "source": "Conserved signed orthology",
+            "version": "v2",
+            "url": "local://orthologs+signed-interactions",
+            "fetched_at": "2026-11-06T06:37:19.362237+00:00",
+            "sha256": null,
+            "status": "complete",
+            "counts": {
+                "canonicalized_mappings": 3056,
+                "donor_records": 255795,
+                "exploratory_mappings": 85146,
+                "normalized_mappings": 101624,
+                "projected": 50644,
+                "qualified": 1982,
+                "recipient:arabidopsis": 24,
+                "recipient:human": 3245,
+                "recipient:mouse": 23753,
+                "recipient:pepper": 180,
+                "recipient:petunia": 6105,
+                "recipient:potato": 3491,
+                "recipient:rice": 682,
+                "recipient:tomato": 13164,
+                "sign_conflict": 1524,
+                "stored": 49120,
+                "unvalidated": 47138
+            }
+        },
+        {
+            "source": "Perturbation sign consensus",
+            "version": "consensus-v1",
+            "url": "derived:perturbation_observations",
+            "fetched_at": "2026-11-06T06:36:49.700089+00:00",
+            "sha256": null,
+            "status": "complete",
+            "counts": {
+                "accepted": 114953,
+                "accepted_replicated_only": 74970,
+                "accepted_with_binding": 39983,
+                "evidence_stored": 114953,
+                "pairs_seen": 1789802,
+                "sign_conflict": 104817,
+                "unreplicated_perturbation_only": 631816,
+                "weak_effect": 938216
+            }
+        },
+        {
+            "source": "SIGNOR",
+            "version": "October 2026",
+            "url": "https://omnipathdb.org (signor)",
+            "fetched_at": "2026-11-06T06:04:16.548410+00:00",
+            "sha256": null,
+            "status": "complete",
+            "counts": {
+                "already_present": 22367,
+                "input": 82629,
+                "resolved": 22367,
+                "unresolved": 60262
+            }
+        },
+        {
+            "source": "CollecTRI",
+            "version": "OmniPath 2026",
+            "url": "https://omnipathdb.org (collectri)",
+            "fetched_at": "2026-11-06T06:03:56.549892+00:00",
+            "sha256": null,
+            "status": "complete",
+            "counts": {
+                "already_present": 54513,
+                "input": 101932,
+                "resolved": 54513,
+                "self_loop": 7,
+                "unresolved": 47412
+            }
+        },
+        {
+            "source": "ConnecTF experiment evidence",
+            "version": "release-v1",
+            "url": "https://connectf.s3.amazonaws.com/connectf_data_release_v1.tar.gz",
+            "fetched_at": "2026-11-06T06:00:52.443477+00:00",
+            "sha256": "code:de2c7fa35a839b2a29aaac44bf8fb34d9c49fad73fc1099e32338689124db0eb",
+            "status": "complete",
+            "counts": {
+                "ambiguous_perturbation_direction": 7402,
+                "direct_unsigned": 3909954,
+                "invalid_statistics": 1,
+                "not_significant": 1649,
+                "perturbation_signed": 115254,
+                "stored": 4025208,
+                "unmapped_experiments": 46,
+                "unmapped_or_self": 40896,
+                "unsigned_nonbinding": 23978
+            }
+        },
+        {
+            "source": "AGRIS AtRegNet expanded",
+            "version": "2019-03-11",
+            "url": "https://agris-knowledgebase.org/Downloads/AtRegNet.zip",
+            "fetched_at": "2026-11-06T05:59:48.930361+00:00",
+            "sha256": "a9e3c0b3fa50005afd03efbd52b8eb73a9f9d7614ba64f899d001a491b91b86a",
+            "status": "complete",
+            "counts": {
+                "excluded_unconfirmed_unsigned": 1631522,
+                "input": 1638800,
+                "mapped": 6578,
+                "not_direct": 102,
+                "stored": 6578,
+                "unmapped_or_self": 159
+            }
+        },
+        {
+            "source": "AGRIS AtRegNet",
+            "version": "2019-03-11",
+            "url": "https://agris-knowledgebase.org/Downloads/AtRegNet.zip",
+            "fetched_at": "2026-11-06T05:59:43.419346+00:00",
+            "sha256": "a9e3c0b3fa50005afd03efbd52b8eb73a9f9d7614ba64f899d001a491b91b86a",
+            "status": "complete",
+            "counts": {
+                "input": 1638800,
+                "mapped": 3940,
+                "not_confirmed_direct": 1633678,
+                "not_unambiguously_signed": 726,
+                "stored": 3940,
+                "unmapped_or_self": 43
+            }
+        },
+        {
+            "source": "SIGNOR",
+            "version": "October 2026",
+            "url": "https://signor.uniroma2.it/scripts/downloadTranscriptional.php",
+            "fetched_at": "2026-11-06T05:59:36.674972+00:00",
+            "sha256": "d85a7d66890aab3efb27ec0b7e991e3e1d10245f2c24d47531b6ce035f007a3b",
+            "status": "complete",
+            "counts": {
+                "input": 4359,
+                "mapped": 2649,
+                "multilayer_stored": 51,
+                "not_unambiguously_signed": 2,
+                "stored": 2649,
+                "stored_as_multilayer": 366,
+                "unmapped_or_self": 868,
+                "unsupported_species": 474
+            }
+        },
+        {
+            "source": "CollecTRI",
+            "version": "OmniPath current",
+            "url": "https://omnipathdb.org/interactions?datasets=collectri&organisms=9606&format=tsv&genesymbols=1&fields=sources%2Creferences%2Ccuration_effort",
+            "fetched_at": "2026-11-06T05:59:28.986229+00:00",
+            "sha256": "a6ec24ba02bef1c8b3e6d2a1a3254a82060fff7efa6629a57228837857bf0e03",
+            "status": "complete",
+            "counts": {
+                "input": 64516,
+                "mapped": 44784,
+                "not_unambiguously_signed": 2590,
+                "stored": 44784,
+                "unmapped_or_self": 17142
+            }
+        },
+        {
+            "source": "UniBind",
+            "version": "2022-Robust",
+            "url": "https://unibind.uio.no/",
+            "fetched_at": "2026-11-05T05:37:46.168488+00:00",
+            "sha256": "4e073d96cb2a42743131e85b1ec4e1ac4edc29d888f771a8bebeec695625d3df",
+            "status": "complete",
+            "counts": {
+                "edges": 36752,
+                "site_gene_links": 487527,
+                "sites": 88639638,
+                "sites_no_chrom": 15087,
+                "sites_no_gene": 86543336,
+                "tf_unmapped": 1611023
+            }
+        },
+        {
+            "source": "ReMap",
+            "version": "2022-v1.0",
+            "url": "https://remap.univ-amu.fr/",
+            "fetched_at": "2026-11-05T04:49:55.449046+00:00",
+            "sha256": "9f6452012231dfc98df29553e1c54cd66d8c43494e037737b7ada6953b8daa7c",
+            "status": "complete",
+            "counts": {
+                "edges": 121133,
+                "peak_gene_links": 504248,
+                "peaks": 43746557,
+                "peaks_no_chrom": 11066,
+                "peaks_no_gene": 42696596,
+                "tf_unmapped": 554323
+            }
+        },
+        {
+            "source": "PlantTFDB",
+            "version": "5.0",
+            "url": "https://planttfdb.gao-lab.org",
+            "fetched_at": "2026-11-05T04:41:34.139561+00:00",
+            "sha256": "code:1e669ae0ba3fb9fe27e61ec4dcdd3425959a96acfcec23ec0fc20c37e5bc83ba",
+            "status": "complete",
+            "counts": {
+                "input": 1782693,
+                "resolved": 886676,
+                "self_loop": 108,
+                "unresolved": 895909
+            }
+        },
+        {
+            "source": "TFLink small-scale",
+            "version": "1.0",
+            "url": "https://tflink.net/download/",
+            "fetched_at": "2026-11-04T14:48:04.860996+00:00",
+            "sha256": "code:f7762b96c43bb3c7463dee28bc45ee64a1db922fb2f5fb546aa957bb2b2f737c",
+            "status": "complete",
+            "counts": {
+                "input": 25321,
+                "stored": 17877,
+                "unmapped_or_self": 7444
+            }
+        },
+        {
+            "source": "ChIP-Atlas",
+            "version": "live-target-gene-index",
+            "url": "https://chip-atlas.org/data/target_genes_analysis.json",
+            "fetched_at": "2026-11-04T14:47:50.761907+00:00",
+            "sha256": "code:3341b9717ff1053e1d48c50903211ff683187421f77ec88696121804538e4f0b",
+            "status": "complete",
+            "counts": {
+                "alias_collisions": 2,
+                "antigens_available": 2748,
+                "antigens_loaded": 2366,
+                "antigens_unmapped": 350,
+                "input_targets": 908546,
+                "mapped_targets": 857503,
+                "stored": 857503,
+                "tables_unavailable": 32,
+                "unmapped_or_self": 50301
+            }
+        },
+        {
+            "source": "DirectBinding",
+            "version": "batch",
+            "url": "/home/kjanik/grn-atlas/backend/data/direct_binding",
+            "fetched_at": "2026-11-03T18:37:18.218804+00:00",
+            "sha256": "95e4b4c0c098c751dc4be297c2904c3c208a7f94f2d472079f4956318b837d65",
+            "status": "complete",
+            "counts": {
+                "edges_new": 152940,
+                "edges_updated": 26412,
+                "evidence_rows": 179352,
+                "files": 1,
+                "input_rows": 179352,
+                "pairs_total": 179352,
+                "stored": 179352,
+                "target_resolved": 179352,
+                "tf_resolved": 179352
+            }
+        },
+        {
+            "source": "SIGNOR",
+            "version": "October 2026",
+            "url": "https://signor.uniroma2.it/scripts/downloadTranscriptional.php",
+            "fetched_at": "2026-10-12T23:35:29.866912+00:00",
+            "sha256": "5b1e6e97e94804e3c3fd0c643051eba913fd8f367563c6d47e912b3bb4047a3d",
+            "status": "complete",
+            "counts": {
+                "input": 4345,
+                "mapped": 2686,
+                "not_unambiguously_signed": 2,
+                "stored": 2686,
+                "unmapped_or_self": 1183,
+                "unsupported_species": 474
+            }
+        },
+        {
+            "source": "CollecTRI",
+            "version": "OmniPath current",
+            "url": "https://omnipathdb.org/interactions?datasets=collectri&organisms=9606&format=tsv&genesymbols=1&fields=sources%2Creferences%2Ccuration_effort",
+            "fetched_at": "2026-10-12T23:35:27.594449+00:00",
+            "sha256": "0864982c41d5abd0660078c1aea8b2ab625b31fa79ddcf076e230d95b20ba20b",
+            "status": "complete",
+            "counts": {
+                "input": 64516,
+                "mapped": 44784,
+                "not_unambiguously_signed": 2590,
+                "stored": 44784,
+                "unmapped_or_self": 17142
+            }
+        }
+    ],
+    "legacy_graph_mutated": false
+}

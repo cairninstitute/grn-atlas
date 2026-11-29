@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import '../../styles/SignPredictionAnalysis.css';
-
-const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:8000';
+import { staticAssetUrl } from '../../services/staticFallback';
 
 const METHOD_META = {
   'perturbation-calibration': {
@@ -57,8 +56,8 @@ export default function SignPredictionAnalysis() {
     async function load() {
       try {
         const [pResp, mResp] = await Promise.all([
-          fetch('/docs/benchmarks/perturbation-sign-calibration.json').catch(() => null),
-          fetch('/docs/benchmarks/inferred-sign-model.json').catch(() => null),
+          fetch(staticAssetUrl('docs/benchmarks/perturbation-sign-calibration.json')).catch(() => null),
+          fetch(staticAssetUrl('docs/benchmarks/inferred-sign-model.json')).catch(() => null),
         ]);
         if (pResp?.ok) setPerturbData(await pResp.json());
         if (mResp?.ok) setModelData(await mResp.json());

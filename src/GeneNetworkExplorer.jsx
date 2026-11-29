@@ -6,6 +6,7 @@ import AppNavigation from './components/app/AppNavigation';
 import ArtifactDrawer from './components/artifacts/ArtifactDrawer';
 import ResearchContextBar from './components/context/ResearchContextBar';
 import { ResearchSessionProvider, useResearchSession } from './state/ResearchSessionContext';
+import { fetchWithFallback, IS_STATIC_DEPLOYMENT } from './services/staticFallback';
 import './styles/GeneNetworkExplorer.css';
 import './styles/AppShell.css';
 
@@ -75,6 +76,19 @@ const VIEW_GUIDANCE = {
 const EXPLORE_VIEW_IDS = new Set(EXPLORE_TABS.map(t => t.id));
 const DESIGN_VIEW_IDS = new Set(DESIGN_TABS.map(t => t.id));
 
+let staticExamplesPromise;
+
+async function getStaticExample(identifier) {
+  if (!staticExamplesPromise) {
+    staticExamplesPromise = fetchWithFallback('/api/v1/static-examples', 'example-neighborhoods.json');
+  }
+  const examples = await staticExamplesPromise;
+  const query = String(identifier || '').toUpperCase();
+  return Object.entries(examples || {}).find(([symbol, example]) => (
+    symbol === query || example.gene?.id === identifier || example.gene?.symbol?.toUpperCase() === query
+  ))?.[1] || null;
+}
+
 function getInitialRoute() {
   const params = new URLSearchParams(window.location.search);
   const requested = params.get('view');
@@ -134,6 +148,12 @@ function ExplorerInner() {
   }, []);
 
   const loadNeighborhood = useCallback(async (geneId, activeFilters = filters) => {
+    if (IS_STATIC_DEPLOYMENT) {
+      const example = await getStaticExample(geneId);
+      if (!example) throw new Error('This static demonstration includes network data only for AN2, LHY, and TP53.');
+      setNetworkData(example.neighborhood);
+      return;
+    }
     const networkResponse = await fetch(`/api/v1/pathways/neighborhood/${geneId}`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -229,6 +249,18 @@ function ExplorerInner() {
     setError(null);
     setDisambiguationChoices(null);
     try {
+      if (IS_STATIC_DEPLOYMENT) {
+        const example = await getStaticExample(geneObj?.id || symbol);
+        if (!example) {
+          setError('This static demonstration includes gene-network data for AN2, LHY, and TP53. Use the live Darwin backend to search other genes.');
+          return;
+        }
+        setSelectedGene(example.gene);
+        syncSpeciesContext(example.gene.species);
+        dispatch({ type: 'SET_FOCUS_GENE', gene: example.gene });
+        setNetworkData(example.neighborhood);
+        return;
+      }
       let data = geneObj;
       if (!data?.id) {
         const response = await fetch(`/api/v1/genes/symbol/${encodeURIComponent(symbol)}`);

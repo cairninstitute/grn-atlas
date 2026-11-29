@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { analysisAPI } from '../services/apiService';
+import { fetchWithFallback, IS_STATIC_DEPLOYMENT } from '../services/staticFallback';
 import SubgraphGraph from './SubgraphGraph';
 import '../styles/FeedbackControlView.css';
 
@@ -21,6 +22,18 @@ const FAMILY_LABELS = {
 
 const number = (value) => (value ?? 0).toLocaleString();
 const labelSpecies = (species) => LABELS[species] || species;
+
+async function loadFeedbackControl(species, options) {
+  if (IS_STATIC_DEPLOYMENT) {
+    const snapshot = await fetchWithFallback(
+      '/api/v1/network/feedback-control',
+      `feedback-control-${species}.json`,
+    );
+    if (!snapshot) throw new Error('No published feedback snapshot is available for this species.');
+    return snapshot;
+  }
+  return analysisAPI.feedbackControl(species, options);
+}
 
 function EdgeEvidence({ edges = [] }) {
   const candidates = edges.filter((edge) => edge.sign_evidence === 'candidate');
@@ -70,7 +83,7 @@ export default function FeedbackControlView({ initialSpecies = 'arabidopsis', on
   const [error, setError] = useState(null);
 
   useEffect(() => {
-    fetch('/api/v1/stats').then((response) => response.json()).then((stats) => {
+    fetchWithFallback('/api/v1/stats', 'stats.json').then((stats) => {
       setSpeciesList(stats.species_list || []);
     }).catch(() => {});
   }, []);
@@ -86,7 +99,7 @@ export default function FeedbackControlView({ initialSpecies = 'arabidopsis', on
     const includeCandidates = networkLayer !== 'observed';
     const includeExploratory = ['transfer', 'exploratory', 'multilayer'].includes(networkLayer);
     const candidateScope = networkLayer === 'transfer' ? 'cross_species_transfer' : 'all';
-    analysisAPI.feedbackControl(species, {
+    loadFeedbackControl(species, {
       minConfidence, maxLoopLength, includeCandidates, includeExploratory, candidateScope,
       includeMultilayer: networkLayer === 'multilayer',
       probabilisticSamples: includeCandidates ? 48 : 0,
@@ -109,7 +122,7 @@ export default function FeedbackControlView({ initialSpecies = 'arabidopsis', on
   }, [species, minConfidence, maxLoopLength, networkLayer]);
 
   useEffect(() => {
-    if (networkLayer === 'observed' || networkLayer === 'transfer') {
+    if (IS_STATIC_DEPLOYMENT || networkLayer === 'observed' || networkLayer === 'transfer') {
       setCandidateImpacts([]);
       return;
     }
@@ -173,6 +186,16 @@ export default function FeedbackControlView({ initialSpecies = 'arabidopsis', on
 
   useEffect(() => {
     if (!result?.run_id || !selectedCore?.core_id || coreView !== 'backbone') return;
+    if (IS_STATIC_DEPLOYMENT) {
+      setBackbone({
+        nodes: selectedCore.backbone?.nodes || selectedCore.genes || [],
+        edges: selectedCore.backbone?.edges || selectedCore.edges || [],
+        complete: true,
+        edge_count: selectedCore.backbone?.cycle_capable_edges || selectedCore.edge_count || 0,
+      });
+      setBackboneLoading(false);
+      return;
+    }
     let cancelled = false;
     setBackboneLoading(true);
     analysisAPI.feedbackBackbone(result.run_id, selectedCore.core_id)
@@ -191,6 +214,15 @@ export default function FeedbackControlView({ initialSpecies = 'arabidopsis', on
 
   const loadCycles = (cursor = 0, append = false) => {
     if (!result?.run_id || !selectedCore?.core_id) return;
+    if (IS_STATIC_DEPLOYMENT) {
+      const cycles = (selectedCore.circuits || []).filter((circuit) => (
+        (!cyclePolarity || circuit.polarity === cyclePolarity)
+        && circuit.length <= cycleMaxLength
+      ));
+      setCycleResult({ mode: 'published_snapshot', cycles, next_cursor: null });
+      setSelectedCircuitId(cycles[0]?.circuit_id || null);
+      return;
+    }
     setCycleLoading(true);
     analysisAPI.feedbackCycles(result.run_id, selectedCore.core_id, {
       cursor, polarity: cyclePolarity || null, maxLength: cycleMaxLength, limit: 50,
@@ -223,7 +255,7 @@ export default function FeedbackControlView({ initialSpecies = 'arabidopsis', on
           </label>
           <label>
             <span>Evidence floor</span>
-            <select value={minConfidence} onChange={(event) => setMinConfidence(Number(event.target.value))}>
+            <select value={minConfidence} onChange={(event) => setMinConfidence(Number(event.target.value))} disabled={IS_STATIC_DEPLOYMENT}>
               <option value={0.4}>Confidence ≥ 0.40 (exploratory)</option>
               <option value={0.5}>Confidence ≥ 0.50</option>
               <option value={0.7}>Confidence ≥ 0.70</option>
@@ -232,7 +264,7 @@ export default function FeedbackControlView({ initialSpecies = 'arabidopsis', on
           </label>
           <label>
             <span>Longest loop</span>
-            <select value={maxLoopLength} onChange={(event) => setMaxLoopLength(Number(event.target.value))}>
+            <select value={maxLoopLength} onChange={(event) => setMaxLoopLength(Number(event.target.value))} disabled={IS_STATIC_DEPLOYMENT}>
               {[3, 4, 5, 6, 8, 10].map((length) => <option key={length} value={length}>{length} genes</option>)}
             </select>
           </label>
@@ -242,7 +274,7 @@ export default function FeedbackControlView({ initialSpecies = 'arabidopsis', on
               const layer = event.target.value;
               setNetworkLayer(layer);
               if (['transfer', 'exploratory', 'multilayer'].includes(layer) && minConfidence > 0.4) setMinConfidence(0.4);
-            }}>
+            }} disabled={IS_STATIC_DEPLOYMENT}>
               <option value="observed">Observed signed edges</option>
               <option value="supported">Evidence-completed hypotheses</option>
               <option value="transfer">Transfer stress test</option>
@@ -252,6 +284,13 @@ export default function FeedbackControlView({ initialSpecies = 'arabidopsis', on
           </label>
         </div>
       </header>
+
+      {IS_STATIC_DEPLOYMENT && (
+        <div className="feedback-boundary">
+          Published static snapshot: species selection loads a separately recorded analysis. Evidence threshold,
+          loop length, and network-layer controls require the live Darwin backend to recompute.
+        </div>
+      )}
 
       {loading && <div className="feedback-notice">Analyzing signed feedback cores…</div>}
       {error && <div className="feedback-notice error">{error}</div>}

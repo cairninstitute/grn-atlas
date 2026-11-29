@@ -1,7 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { fetchWithFallback } from '../../services/staticFallback';
 import '../../styles/EvidenceTierSlider.css';
-
-const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:8000';
 const SPECIES = ['arabidopsis', 'human', 'mouse', 'tomato', 'petunia', 'rice', 'pepper', 'potato'];
 const LABELS = {
   arabidopsis: 'Arabidopsis', human: 'Human', mouse: 'Mouse', tomato: 'Tomato',
@@ -70,9 +69,11 @@ export default function EvidenceTierSlider() {
     setLoading(true);
     setError(null);
     try {
-      const res = await fetch(`${API_BASE}/api/v1/network/feedback-control/${sp}/timeline`);
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const data = await res.json();
+      const data = await fetchWithFallback(
+        `/api/v1/network/feedback-control/${sp}/timeline`,
+        `timeline-${sp}.json`
+      );
+      if (!data) throw new Error('No data available');
       setTimeline(data.runs || []);
       if (data.runs?.length > 0) {
         setSelectedIdx(data.runs.length - 1);

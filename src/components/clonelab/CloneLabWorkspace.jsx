@@ -1,11 +1,39 @@
 import React, { useState } from 'react';
 import { clonelabAPI } from '../../services/clonelabApi';
+import { fetchWithFallback, IS_STATIC_DEPLOYMENT } from '../../services/staticFallback';
 import AssayComparison from './AssayComparison';
 import PlasmidMap from './PlasmidMap';
 import VirtualGel from './VirtualGel';
 import '../../styles/CloneLab.css';
 
 const clean = (value) => value.replace(/\s/g, '').toUpperCase();
+
+async function loadCloneLabDemo(demonstrationId) {
+  if (!IS_STATIC_DEPLOYMENT) return clonelabAPI.loadDemonstration(demonstrationId);
+  const summary = await fetchWithFallback(
+    `/api/v1/clonelab/demonstrations/${demonstrationId}`,
+    `clonelab-${demonstrationId}.json`,
+  );
+  if (!summary) throw new Error('The published CloneLab demonstration could not be loaded.');
+  return {
+    demonstration: summary.demonstration,
+    vector: { ...summary.vector, sequence: '' },
+    promoter: { ...summary.promoter, sequence: '' },
+    insertion_start: summary.insertion_start,
+    analysis: {
+      hypotheses: summary.constructs,
+      optimization: {
+        best_digest: summary.best_digest,
+        rankings: [summary.best_digest],
+        hypotheses: summary.constructs,
+        claim_boundary: {
+          sequence_identity: `Calculated from the released construct record: ${summary.verification_scope.calculated.join('; ')}. Not established: ${summary.verification_scope.not_established.join('; ')}.`,
+        },
+      },
+      gel: summary.gel,
+    },
+  };
+}
 
 export default function CloneLabWorkspace() {
   const [vector, setVector] = useState('');
@@ -24,7 +52,7 @@ export default function CloneLabWorkspace() {
   const loadDemo = async (demonstrationId) => {
     setLoading(true); setError(null); setInterpretation(null);
     try {
-      const result = await clonelabAPI.loadDemonstration(demonstrationId);
+      const result = await loadCloneLabDemo(demonstrationId);
       setVector(result.vector.sequence);
       setInsert(result.promoter.sequence);
       setPosition(result.insertion_start);
@@ -101,6 +129,7 @@ export default function CloneLabWorkspace() {
           <button disabled={loading} onClick={() => loadDemo('arabidopsis_clock')}>Arabidopsis / CCA1</button>
           <button disabled={loading} onClick={() => loadDemo('petunia_pigmentation')}>Petunia / AN2</button>
         </div>
+        {IS_STATIC_DEPLOYMENT && <div className="clonelab-demo-context"><p>Published demonstration summaries are available in this static release. Editing sequences and recomputing assays require the live Darwin backend.</p></div>}
         {demo && <div className="clonelab-demo-context">
           <div><span>ATLAS TARGET</span><strong>{demo.demonstration.gene_symbol} · {demo.demonstration.species}</strong></div>
           <p>{demo.demonstration.hypothesis}</p>
@@ -114,7 +143,7 @@ export default function CloneLabWorkspace() {
         <div className="clonelab-controls">
           <label><span>Insertion coordinate [0, vector length]</span><input type="number" min="0" max={clean(vector).length} value={position} onChange={(e) => setPosition(e.target.value)} /></label>
           <label className="clonelab-enzyme-input"><span>Candidate enzymes, comma separated</span><input value={enzymes} onChange={(e) => setEnzymes(e.target.value)} /></label>
-          <button className="clonelab-run" disabled={loading || !vector || !insert} onClick={analyze}>{loading ? 'Calculating…' : 'Optimize diagnostic digest'}</button>
+          <button className="clonelab-run" disabled={IS_STATIC_DEPLOYMENT || loading || !vector || !insert} onClick={analyze}>{loading ? 'Calculating…' : 'Optimize diagnostic digest'}</button>
         </div>
         {error && <div className="clonelab-error">{error}</div>}
       </section>
@@ -133,8 +162,8 @@ export default function CloneLabWorkspace() {
         <div className="clonelab-controls">
           <label className="clonelab-enzyme-input"><span>Measured fragment sizes in bp, comma separated</span>
             <input value={observed} onChange={(event) => setObserved(event.target.value)} placeholder="800, 200" /></label>
-          <button className="clonelab-run" disabled={!observed} onClick={interpret}>Compare hypotheses</button>
-          <button className="clonelab-report-button" onClick={downloadReport}>Download report</button>
+          <button className="clonelab-run" disabled={IS_STATIC_DEPLOYMENT || !observed} onClick={interpret}>Compare hypotheses</button>
+          <button className="clonelab-report-button" disabled={IS_STATIC_DEPLOYMENT} onClick={downloadReport}>Download report</button>
         </div>
         {interpretation && <div className={`clonelab-interpretation ${interpretation.ambiguous ? 'ambiguous' : 'matched'}`}>
           <strong>{interpretation.compatible_hypotheses.length === 1

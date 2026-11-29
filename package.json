@@ -7,6 +7,7 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
+    "build:cairn-static": "node scripts/build-cairn-static.mjs",
     "lint": "oxlint",
     "preview": "vite preview",
     "test": "vitest run",

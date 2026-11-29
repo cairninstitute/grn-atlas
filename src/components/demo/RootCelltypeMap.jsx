@@ -1,7 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
+import { fetchWithFallback } from '../../services/staticFallback';
 import '../../styles/RootCelltypeMap.css';
-
-const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:8000';
 
 const CELL_TYPES = [
   { id: 'meristem', label: 'Meristem', color: '#6b9d8e', desc: 'Root tip stem cells' },
@@ -93,21 +92,14 @@ export default function RootCelltypeMap() {
   useEffect(() => {
     async function load() {
       try {
-        const res = await fetch(
-          `${API_BASE}/api/v1/celltype/arabidopsis/tf-activity?dataset_id=scrna_arabidopsis`
+        const data = await fetchWithFallback(
+          '/api/v1/celltype/arabidopsis/tf-activity?dataset_id=scrna_arabidopsis',
+          'celltype-tf-activity.json'
         );
-        if (res.ok) {
-          const data = await res.json();
+        if (data) {
           setTfData(data.tfs || data);
         } else {
-          const fallback = await fetch(
-            `${API_BASE}/api/v1/scrna/arabidopsis/cluster-expression?gene_ids=${KNOWN_ROOT_TFS.join(',')}`
-          ).catch(() => null);
-          if (fallback?.ok) {
-            setTfData(await fallback.json());
-          } else {
-            setError('Cell-type TF activity endpoint not available. Start the backend with make backend.');
-          }
+          setError('Cell-type TF activity data not available.');
         }
       } catch (e) {
         setError(e.message);

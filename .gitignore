@@ -20,6 +20,8 @@ npm-debug.log*
 # Build output
 build/
 dist/
+dist-cairn/
+.cairn-static-public/
 
 # Generated data (rebuilt from backend/data/*.tsv,*.json at startup)
 backend/data/*.sqlite3
