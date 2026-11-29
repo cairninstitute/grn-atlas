@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>GWAS-to-Mechanism: TCF7L2 — Darwin</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:#0f172a;color:#e2e8f0;min-height:100vh;overflow-x:hidden}
+a{color:#5eead4;text-decoration:none}
+
+/* Header */
+.header{text-align:center;padding:32px 24px 8px;position:relative}
+.header h1{font-size:clamp(18px,3vw,26px);font-weight:800;color:#5eead4;margin-bottom:6px;letter-spacing:-0.3px}
+.header .subtitle{font-size:clamp(12px,1.8vw,15px);color:#94a3b8;max-width:720px;margin:0 auto;line-height:1.5}
+.header .badge{display:inline-block;background:rgba(94,234,212,0.12);color:#5eead4;font-size:11px;font-weight:700;padding:3px 10px;border-radius:20px;margin-bottom:10px;letter-spacing:0.5px;text-transform:uppercase;border:1px solid rgba(94,234,212,0.2)}
+
+/* Stats row */
+.stats-row{display:flex;justify-content:center;gap:clamp(16px,4vw,48px);padding:16px 24px 8px;flex-wrap:wrap}
+.stat{text-align:center}
+.stat-n{font-size:clamp(22px,3vw,32px);font-weight:800;color:#5eead4;line-height:1}
+.stat-l{font-size:10px;color:#64748b;text-transform:uppercase;letter-spacing:0.5px;margin-top:2px}
+
+/* Main flow container */
+.flow-wrap{position:relative;width:100%;max-width:1200px;margin:0 auto;padding:16px 12px}
+.flow-svg{position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:1}
+.flow-grid{display:grid;grid-template-columns:220px 1fr 220px;grid-template-rows:auto auto auto;gap:0;position:relative;z-index:2;min-height:520px;align-items:start}
+
+/* Panels */
+.panel{background:rgba(30,41,59,0.85);border:1px solid #334155;border-radius:10px;padding:12px 14px;backdrop-filter:blur(6px)}
+.panel-title{font-size:11px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:8px;display:flex;align-items:center;gap:6px}
+.panel-title .count{color:#5eead4;font-weight:800;font-size:12px}
+
+/* GWAS column (left) */
+.gwas-col{grid-column:1;grid-row:1/4;display:flex;flex-direction:column;gap:8px;padding-right:8px}
+.gwas-group{margin-bottom:4px}
+.gwas-group-label{font-size:10px;font-weight:700;color:#475569;text-transform:uppercase;letter-spacing:0.3px;margin-bottom:4px}
+.trait-chip{display:inline-block;font-size:10.5px;padding:3px 8px;border-radius:12px;margin:2px 3px 2px 0;cursor:pointer;transition:all 0.2s;border:1px solid transparent;line-height:1.3}
+.trait-chip:hover{transform:scale(1.05);filter:brightness(1.2)}
+.trait-chip.cat-diabetes{background:rgba(251,146,60,0.18);color:#fb923c;border-color:rgba(251,146,60,0.3)}
+.trait-chip.cat-glucose{background:rgba(250,204,21,0.15);color:#facc15;border-color:rgba(250,204,21,0.25)}
+.trait-chip.cat-bmi{background:rgba(168,85,247,0.15);color:#a855f7;border-color:rgba(168,85,247,0.25)}
+.trait-chip.cat-lipids{background:rgba(56,189,248,0.15);color:#38bdf8;border-color:rgba(56,189,248,0.25)}
+.trait-chip.cat-cardio{background:rgba(244,63,94,0.15);color:#f43f5e;border-color:rgba(244,63,94,0.25)}
+.trait-chip.cat-cancer{background:rgba(52,211,153,0.15);color:#34d399;border-color:rgba(52,211,153,0.25)}
+
+/* Center column */
+.center-col{grid-column:2;grid-row:1/4;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;min-height:520px}
+
+/* Upstream panel */
+.upstream-panel{position:absolute;top:0;left:50%;transform:translateX(-50%);width:90%;max-width:440px}
+.upstream-grid{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+
+/* Hub node */
+.hub-wrap{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%)}
+.hub{width:120px;height:120px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#2dd4bf,#0d9488 70%,#065f46);display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 0 40px rgba(94,234,212,0.25),0 0 80px rgba(94,234,212,0.08);transition:box-shadow 0.3s,transform 0.3s;position:relative;z-index:5}
+.hub:hover{box-shadow:0 0 50px rgba(94,234,212,0.4),0 0 100px rgba(94,234,212,0.15);transform:scale(1.04)}
+.hub-gene{font-size:16px;font-weight:900;color:#fff;letter-spacing:-0.3px}
+.hub-full{font-size:8.5px;color:rgba(255,255,255,0.7);text-align:center;margin-top:2px;line-height:1.2;padding:0 8px}
+.hub-ring{position:absolute;inset:-8px;border-radius:50%;border:2px solid rgba(94,234,212,0.15);animation:pulse-ring 3s ease-in-out infinite}
+@keyframes pulse-ring{0%,100%{opacity:0.3;transform:scale(1)}50%{opacity:0.7;transform:scale(1.06)}}
+
+/* Downstream panel */
+.downstream-panel{position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:90%;max-width:440px}
+.downstream-grid{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+
+/* Target column (right) */
+.target-col{grid-column:3;grid-row:1/4;display:flex;flex-direction:column;gap:8px;padding-left:8px}
+
+/* Gene nodes */
+.gene-node{display:inline-flex;align-items:center;gap:4px;font-size:11px;padding:5px 10px;border-radius:8px;cursor:pointer;transition:all 0.2s;border:1px solid transparent;position:relative}
+.gene-node:hover{transform:translateY(-1px);filter:brightness(1.15)}
+.gene-node .ev{font-size:9px;opacity:0.6;font-weight:600}
+.gene-node.upstream{background:rgba(129,140,248,0.15);color:#a5b4fc;border-color:rgba(129,140,248,0.2)}
+.gene-node.upstream.beta-cell{background:rgba(251,146,60,0.15);color:#fdba74;border-color:rgba(251,146,60,0.2)}
+.gene-node.upstream.wnt{background:rgba(94,234,212,0.15);color:#5eead4;border-color:rgba(94,234,212,0.2)}
+.gene-node.downstream{background:rgba(56,189,248,0.15);color:#7dd3fc;border-color:rgba(56,189,248,0.2)}
+.gene-node.downstream.wnt-t{background:rgba(94,234,212,0.15);color:#5eead4;border-color:rgba(94,234,212,0.2)}
+.gene-node.downstream.cycle{background:rgba(250,204,21,0.15);color:#fde047;border-color:rgba(250,204,21,0.25)}
+.gene-node.downstream.vasc{background:rgba(244,63,94,0.15);color:#fb7185;border-color:rgba(244,63,94,0.2)}
+.gene-node .sign{font-size:9px;font-weight:800;margin-left:2px}
+.gene-node .sign.act{color:#34d399}
+.gene-node .sign.rep{color:#f87171}
+
+/* Evidence bar */
+.evidence-section{max-width:1200px;margin:8px auto 0;padding:0 12px}
+.ev-bar-wrap{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.ev-bar{flex:1;min-width:200px;height:28px;border-radius:8px;overflow:hidden;display:flex;background:#1e293b;border:1px solid #334155}
+.ev-seg{height:100%;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;color:rgba(255,255,255,0.9);cursor:pointer;transition:filter 0.2s;white-space:nowrap;overflow:hidden;min-width:0}
+.ev-seg:hover{filter:brightness(1.3)}
+.ev-seg span{padding:0 4px}
+.ev-legend{display:flex;flex-wrap:wrap;gap:8px 14px;margin-top:6px}
+.ev-legend-item{display:flex;align-items:center;gap:5px;font-size:10.5px;color:#94a3b8}
+.ev-legend-dot{width:10px;height:10px;border-radius:3px;flex-shrink:0}
+
+/* Narrative */
+.narrative{max-width:800px;margin:20px auto 0;padding:0 24px}
+.narrative p{font-size:13px;color:#94a3b8;line-height:1.7;text-align:center}
+.narrative strong{color:#e2e8f0;font-weight:600}
+.narrative em{color:#5eead4;font-style:normal;font-weight:600}
+
+/* Sign summary */
+.sign-summary{display:flex;justify-content:center;gap:24px;margin-top:12px;flex-wrap:wrap}
+.sign-item{font-size:12px;display:flex;align-items:center;gap:5px}
+.sign-dot{width:8px;height:8px;border-radius:50%}
+
+/* Detail tooltip */
+.detail-panel{position:fixed;z-index:100;background:rgba(15,23,42,0.97);border:1px solid #334155;border-radius:10px;padding:14px 16px;max-width:320px;pointer-events:none;opacity:0;transition:opacity 0.2s;backdrop-filter:blur(12px);box-shadow:0 8px 32px rgba(0,0,0,0.5)}
+.detail-panel.visible{opacity:1}
+.detail-panel h3{font-size:14px;font-weight:700;color:#5eead4;margin-bottom:2px}
+.detail-panel .dp-full{font-size:11px;color:#94a3b8;margin-bottom:6px}
+.detail-panel .dp-desc{font-size:12px;color:#cbd5e1;line-height:1.5}
+.detail-panel .dp-ev{font-size:11px;color:#64748b;margin-top:6px}
+
+/* Footer */
+.footer{text-align:center;padding:24px;color:#475569;font-size:12px;letter-spacing:0.3px}
+.footer span{color:#5eead4;font-weight:600}
+
+/* Responsive */
+@media(max-width:860px){
+  .flow-grid{grid-template-columns:1fr;grid-template-rows:auto auto auto auto auto;gap:12px}
+  .gwas-col{grid-column:1;grid-row:1;padding:0}
+  .center-col{grid-column:1;grid-row:2/5;min-height:460px}
+  .target-col{grid-column:1;grid-row:5;padding:0}
+  .upstream-panel,.downstream-panel{position:relative;top:auto;left:auto;bottom:auto;transform:none;width:100%;max-width:100%}
+  .hub-wrap{position:relative;top:auto;left:auto;transform:none;margin:20px auto}
+  .center-col{flex-direction:column;position:static}
+  .flow-svg{display:none}
+}
+</style>
+</head>
+<body>
+
+<!-- Header -->
+<div class="header">
+  <div class="badge">GWAS-to-Mechanism</div>
+  <h1>From GWAS Hit to Mechanism: TCF7L2 and Type 2 Diabetes</h1>
+  <div class="subtitle">TCF7L2 is the strongest known genetic risk factor for type 2 diabetes. Darwin traces from trait association through regulatory wiring to biological mechanism.</div>
+</div>
+
+<!-- Stats -->
+<div class="stats-row">
+  <div class="stat"><div class="stat-n">411</div><div class="stat-l">GWAS Traits</div></div>
+  <div class="stat"><div class="stat-n">537</div><div class="stat-l">Upstream TFs</div></div>
+  <div class="stat"><div class="stat-n">1,212</div><div class="stat-l">Downstream Targets</div></div>
+  <div class="stat"><div class="stat-n">95</div><div class="stat-l">Activations</div></div>
+  <div class="stat"><div class="stat-n">20</div><div class="stat-l">Repressions</div></div>
+</div>
+
+<!-- Main flow -->
+<div class="flow-wrap" id="flowWrap">
+  <svg class="flow-svg" id="flowSvg"></svg>
+  <div class="flow-grid" id="flowGrid">
+
+    <!-- LEFT: GWAS traits -->
+    <div class="gwas-col" id="gwasCol">
+      <div class="panel">
+        <div class="panel-title">GWAS Associations <span class="count">411 traits</span></div>
+
+        <div class="gwas-group">
+          <div class="gwas-group-label">Diabetes</div>
+          <span class="trait-chip cat-diabetes" data-info="The primary GWAS signal. Dozens of independent variants across populations.">Type 2 diabetes</span>
+          <span class="trait-chip cat-diabetes" data-info="T2D risk during pregnancy, linked to TCF7L2 variants.">Gestational diabetes</span>
+          <span class="trait-chip cat-diabetes" data-info="Diabetic kidney disease, downstream complication of T2D.">Diabetic nephropathy</span>
+          <span class="trait-chip cat-diabetes" data-info="Diabetic eye disease, microvascular complication.">Retinopathy</span>
+        </div>
+
+        <div class="gwas-group">
+          <div class="gwas-group-label">Glucose / Insulin</div>
+          <span class="trait-chip cat-glucose" data-info="Fasting blood sugar levels, a biomarker for diabetes risk.">Fasting glucose</span>
+          <span class="trait-chip cat-glucose" data-info="Baseline insulin levels, marker of insulin resistance.">Fasting insulin</span>
+          <span class="trait-chip cat-glucose" data-info="Post-meal glucose handling, oral glucose tolerance test.">Two-hour glucose</span>
+          <span class="trait-chip cat-glucose" data-info="Hemoglobin glycation, long-term glucose marker.">HbA1c</span>
+        </div>
+
+        <div class="gwas-group">
+          <div class="gwas-group-label">BMI / Obesity</div>
+          <span class="trait-chip cat-bmi" data-info="Body mass index, common obesity metric.">Body mass index</span>
+          <span class="trait-chip cat-bmi" data-info="Percentage of body composed of fat tissue.">Body fat %</span>
+          <span class="trait-chip cat-bmi" data-info="Marker of central adiposity, cardiometabolic risk.">Waist-hip ratio</span>
+        </div>
+
+        <div class="gwas-group">
+          <div class="gwas-group-label">Cholesterol / Lipids</div>
+          <span class="trait-chip cat-lipids" data-info="Total blood cholesterol level.">Total cholesterol</span>
+          <span class="trait-chip cat-lipids" data-info="Low-density lipoprotein, 'bad' cholesterol.">LDL cholesterol</span>
+          <span class="trait-chip cat-lipids" data-info="Blood fat levels, cardiovascular risk factor.">Triglycerides</span>
+        </div>
+
+        <div class="gwas-group">
+          <div class="gwas-group-label">Cardiovascular</div>
+          <span class="trait-chip cat-cardio" data-info="Systolic and diastolic blood pressure.">Blood pressure</span>
+          <span class="trait-chip cat-cardio" data-info="Co-occurrence of metabolic and cardiovascular disease.">Cardiometabolic risk</span>
+        </div>
+
+        <div class="gwas-group">
+          <div class="gwas-group-label">Cancer</div>
+          <span class="trait-chip cat-cancer" data-info="TCF7L2 Wnt signaling links to colorectal cancer risk.">Colorectal cancer</span>
+          <span class="trait-chip cat-cancer" data-info="Breast cancer susceptibility via cell proliferation pathways.">Breast cancer</span>
+          <span class="trait-chip cat-cancer" data-info="Prostate cancer risk locus near TCF7L2.">Prostate cancer</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- CENTER -->
+    <div class="center-col">
+      <!-- Upstream regulators -->
+      <div class="upstream-panel" id="upstreamPanel">
+        <div class="panel">
+          <div class="panel-title">Upstream Regulators <span class="count">537 TFs</span></div>
+          <div style="margin-bottom:6px">
+            <div class="gwas-group-label" style="font-size:9px;color:#fdba74;margin-bottom:4px">Beta-cell master regulators</div>
+            <div class="upstream-grid">
+              <span class="gene-node upstream beta-cell" data-gene="PDX1" data-full="Pancreatic and duodenal homeobox 1" data-desc="Master regulator of pancreatic beta-cell identity and insulin gene expression. Its regulation of TCF7L2 creates a direct link between beta-cell fate and Wnt signaling." data-ev="3 evidence records">PDX1 <span class="ev">3ev</span></span>
+              <span class="gene-node upstream beta-cell" data-gene="FOXA2" data-full="Forkhead box A2" data-desc="Pioneer transcription factor essential for pancreatic development. Binds TCF7L2 regulatory regions in beta cells." data-ev="4 evidence records">FOXA2 <span class="ev">4ev</span></span>
+              <span class="gene-node upstream beta-cell" data-gene="HNF4A" data-full="Hepatocyte nuclear factor 4 alpha" data-desc="MODY1 diabetes gene. Regulates TCF7L2 in liver and pancreas, linking monogenic and polygenic diabetes." data-ev="4 evidence records">HNF4A <span class="ev">4ev</span></span>
+            </div>
+          </div>
+          <div style="margin-bottom:6px">
+            <div class="gwas-group-label" style="font-size:9px;color:#5eead4;margin-bottom:4px">Wnt pathway partners</div>
+            <div class="upstream-grid">
+              <span class="gene-node upstream wnt" data-gene="CTNNB1" data-full="Catenin beta 1 (beta-catenin)" data-desc="The obligate co-activator of TCF7L2. Beta-catenin binds TCF7L2 to activate Wnt target genes. Also regulates TCF7L2 expression." data-ev="3 evidence records">CTNNB1 <span class="ev">3ev</span></span>
+              <span class="gene-node upstream wnt" data-gene="LEF1" data-full="Lymphoid enhancer binding factor 1" data-desc="TCF/LEF family member and Wnt pathway partner. Cross-regulates with TCF7L2." data-ev="3 evidence records">LEF1 <span class="ev">3ev</span></span>
+            </div>
+          </div>
+          <div>
+            <div class="gwas-group-label" style="font-size:9px;color:#a5b4fc;margin-bottom:4px">Signal-responsive TFs</div>
+            <div class="upstream-grid">
+              <span class="gene-node upstream" data-gene="EGR1" data-full="Early growth response 1" data-desc="Immediate-early gene activated by growth signals. Highest evidence for TCF7L2 regulation." data-ev="4 evidence records">EGR1 <span class="ev">4ev</span></span>
+              <span class="gene-node upstream" data-gene="GATA3" data-full="GATA binding protein 3" data-desc="Zinc-finger TF critical in immune cell differentiation." data-ev="4 evidence records">GATA3 <span class="ev">4ev</span></span>
+              <span class="gene-node upstream" data-gene="STAT3" data-full="Signal transducer and activator of transcription 3" data-desc="Cytokine-responsive TF. Also a downstream target of TCF7L2, forming a feedback loop." data-ev="4 evidence records">STAT3 <span class="ev">4ev</span></span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Hub node -->
+      <div class="hub-wrap" id="hubWrap">
+        <div class="hub" id="hubNode" data-gene="TCF7L2" data-full="Transcription factor 7-like 2 (HMG-box)" data-desc="The strongest GWAS hit for type 2 diabetes. An HMG-box transcription factor in the Wnt signaling pathway. Regulated by 537 TFs, it controls 1,212 downstream targets with 95 activations and 20 repressions.">
+          <div class="hub-ring"></div>
+          <div class="hub-gene">TCF7L2</div>
+          <div class="hub-full">HMG-box TF<br/>Wnt signaling</div>
+        </div>
+      </div>
+
+      <!-- Downstream targets -->
+      <div class="downstream-panel" id="downstreamPanel">
+        <div class="panel">
+          <div class="panel-title">Downstream Targets <span class="count">1,212 genes</span></div>
+          <div style="margin-bottom:6px">
+            <div class="gwas-group-label" style="font-size:9px;color:#5eead4;margin-bottom:4px">Wnt signaling</div>
+            <div class="downstream-grid">
+              <span class="gene-node downstream wnt-t" data-gene="AXIN2" data-full="Axin 2" data-desc="Wnt negative feedback regulator. Activated by TCF7L2, it dampens pathway output, creating a self-limiting circuit." data-ev="5 evidence records">AXIN2 <span class="ev">5ev</span> <span class="sign act">+</span></span>
+              <span class="gene-node downstream wnt-t" data-gene="DKK1" data-full="Dickkopf Wnt signaling inhibitor 1" data-desc="Secreted Wnt antagonist. TCF7L2 activates its own pathway's brake, another negative feedback loop." data-ev="5 evidence records">DKK1 <span class="ev">5ev</span></span>
+              <span class="gene-node downstream wnt-t" data-gene="LEF1" data-full="Lymphoid enhancer binding factor 1" data-desc="TCF/LEF family member activated by TCF7L2. Creates a feed-forward loop in Wnt signaling." data-ev="4 evidence records">LEF1 <span class="ev">4ev</span> <span class="sign act">+</span></span>
+              <span class="gene-node downstream wnt-t" data-gene="CD44" data-full="CD44 molecule" data-desc="Cell surface glycoprotein. Classic Wnt target gene involved in cell adhesion and migration." data-ev="4 evidence records">CD44 <span class="ev">4ev</span></span>
+            </div>
+          </div>
+          <div style="margin-bottom:6px">
+            <div class="gwas-group-label" style="font-size:9px;color:#fde047;margin-bottom:4px">Cell cycle / proliferation</div>
+            <div class="downstream-grid">
+              <span class="gene-node downstream cycle" data-gene="CCND1" data-full="Cyclin D1" data-desc="G1/S cell cycle regulator. Activated by TCF7L2 to drive cell proliferation. Links Wnt signaling to cancer risk." data-ev="5 evidence records">CCND1 <span class="ev">5ev</span> <span class="sign act">+</span></span>
+              <span class="gene-node downstream cycle" data-gene="MYC" data-full="MYC proto-oncogene" data-desc="Master regulator of cell growth. TCF7L2 activation of MYC explains the colorectal cancer GWAS association." data-ev="4 evidence records">MYC <span class="ev">4ev</span> <span class="sign act">+</span></span>
+              <span class="gene-node downstream cycle" data-gene="JUN" data-full="Jun proto-oncogene (AP-1)" data-desc="Component of the AP-1 transcription factor complex. Mediates proliferative and stress responses." data-ev="4 evidence records">JUN <span class="ev">4ev</span></span>
+            </div>
+          </div>
+          <div>
+            <div class="gwas-group-label" style="font-size:9px;color:#fb7185;margin-bottom:4px">Vascular / signaling</div>
+            <div class="downstream-grid">
+              <span class="gene-node downstream vasc" data-gene="EDN1" data-full="Endothelin 1" data-desc="Potent vasoconstrictor peptide. Links TCF7L2 to vascular dysfunction in diabetes." data-ev="5 evidence records">EDN1 <span class="ev">5ev</span></span>
+              <span class="gene-node downstream vasc" data-gene="VEGFA" data-full="Vascular endothelial growth factor A" data-desc="Drives blood vessel formation. Connects TCF7L2 to diabetic retinopathy and nephropathy." data-ev="4 evidence records">VEGFA <span class="ev">4ev</span></span>
+              <span class="gene-node downstream vasc" data-gene="STAT3" data-full="Signal transducer and activator of transcription 3" data-desc="Cytokine-responsive TF also regulated by TCF7L2, forming a reciprocal feedback circuit." data-ev="4 evidence records">STAT3 <span class="ev">4ev</span> <span class="sign act">+</span></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT: Biological outcomes -->
+    <div class="target-col" id="targetCol">
+      <div class="panel">
+        <div class="panel-title">Biological Outcomes</div>
+        <div class="outcome-list" id="outcomeList">
+          <div class="outcome-item" data-info="TCF7L2 activates AXIN2, DKK1, LEF1, and CD44 - forming both feed-forward and negative feedback loops in the canonical Wnt cascade.">
+            <div class="outcome-icon" style="background:rgba(94,234,212,0.15);color:#5eead4">W</div>
+            <div class="outcome-text">
+              <div class="outcome-name">Wnt cascade control</div>
+              <div class="outcome-desc">Feed-forward + negative feedback</div>
+            </div>
+          </div>
+          <div class="outcome-item" data-info="Via CCND1 and MYC activation, TCF7L2 promotes cell cycle entry. This explains both beta-cell mass regulation and cancer susceptibility.">
+            <div class="outcome-icon" style="background:rgba(250,204,21,0.15);color:#fde047">P</div>
+            <div class="outcome-text">
+              <div class="outcome-name">Cell proliferation</div>
+              <div class="outcome-desc">Beta-cell mass + cancer risk</div>
+            </div>
+          </div>
+          <div class="outcome-item" data-info="Through VEGFA and EDN1, TCF7L2 influences blood vessel formation and vascular tone - connecting to diabetic retinopathy and cardiovascular complications.">
+            <div class="outcome-icon" style="background:rgba(244,63,94,0.15);color:#fb7185">V</div>
+            <div class="outcome-text">
+              <div class="outcome-name">Vascular function</div>
+              <div class="outcome-desc">Retinopathy, cardiovascular risk</div>
+            </div>
+          </div>
+          <div class="outcome-item" data-info="PDX1, FOXA2, and HNF4A regulation of TCF7L2, combined with Wnt pathway output, controls insulin secretion and beta-cell identity.">
+            <div class="outcome-icon" style="background:rgba(251,146,60,0.15);color:#fb923c">I</div>
+            <div class="outcome-text">
+              <div class="outcome-name">Insulin regulation</div>
+              <div class="outcome-desc">Beta-cell identity + secretion</div>
+            </div>
+          </div>
+          <div class="outcome-item" data-info="STAT3 both regulates and is regulated by TCF7L2, creating a reciprocal feedback circuit linking inflammation and Wnt signaling.">
+            <div class="outcome-icon" style="background:rgba(129,140,248,0.15);color:#a5b4fc">F</div>
+            <div class="outcome-text">
+              <div class="outcome-name">Feedback circuits</div>
+              <div class="outcome-desc">STAT3/LEF1 reciprocal loops</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- Evidence bar -->
+<div class="evidence-section">
+  <div class="panel" style="padding:10px 14px">
+    <div class="panel-title">Evidence Sources <span class="count">2,343 records</span></div>
+    <div class="ev-bar-wrap">
+      <div class="ev-bar" id="evBar">
+        <div class="ev-seg" style="width:41.4%;background:#0d9488" data-src="ReMap" data-n="969"><span>ReMap 969</span></div>
+        <div class="ev-seg" style="width:26.3%;background:#6366f1" data-src="UniBind" data-n="616"><span>UniBind 616</span></div>
+        <div class="ev-seg" style="width:22.1%;background:#8b5cf6" data-src="ChIP-Atlas" data-n="517"><span>ChIP-Atlas 517</span></div>
+        <div class="ev-seg" style="width:5.4%;background:#f59e0b" data-src="CollecTRI" data-n="126"><span>126</span></div>
+        <div class="ev-seg" style="width:3.6%;background:#ef4444" data-src="TFLink" data-n="84"><span>84</span></div>
+        <div class="ev-seg" style="width:1.2%;background:#64748b" data-src="Other" data-n="31"><span></span></div>
+      </div>
+    </div>
+    <div class="ev-legend">
+      <div class="ev-legend-item"><div class="ev-legend-dot" style="background:#0d9488"></div>ReMap (969)</div>
+      <div class="ev-legend-item"><div class="ev-legend-dot" style="background:#6366f1"></div>UniBind (616)</div>
+      <div class="ev-legend-item"><div class="ev-legend-dot" style="background:#8b5cf6"></div>ChIP-Atlas (517)</div>
+      <div class="ev-legend-item"><div class="ev-legend-dot" style="background:#f59e0b"></div>CollecTRI (126)</div>
+      <div class="ev-legend-item"><div class="ev-legend-dot" style="background:#ef4444"></div>TFLink (84)</div>
+      <div class="ev-legend-item"><div class="ev-legend-dot" style="background:#64748b"></div>Other (31)</div>
+    </div>
+  </div>
+</div>
+
+<!-- Narrative -->
+<div class="narrative">
+  <div class="sign-summary">
+    <div class="sign-item"><div class="sign-dot" style="background:#34d399"></div> 95 activations</div>
+    <div class="sign-item"><div class="sign-dot" style="background:#f87171"></div> 20 repressions</div>
+    <div class="sign-item"><div class="sign-dot" style="background:#64748b"></div> 1,097 unknown sign</div>
+  </div>
+  <p style="margin-top:14px">
+    <em>TCF7L2</em> is the strongest GWAS hit for type 2 diabetes, but the association alone doesn't explain <strong>why</strong>.
+    Darwin reveals the mechanism: TCF7L2 is regulated by beta-cell master regulators (<strong>PDX1, FOXA2, HNF4A</strong>),
+    activates the Wnt signaling cascade (<strong>AXIN2, DKK1, LEF1</strong>), drives cell proliferation
+    (<strong>CCND1, MYC</strong>), and connects to vascular function (<strong>VEGFA, EDN1</strong>).
+    The GWAS-to-mechanism skill traces from trait association through regulatory wiring to biological mechanism
+    &mdash; turning a statistical signal into an actionable pathway map.
+  </p>
+</div>
+
+<!-- Footer -->
+<div class="footer"><span>Darwin</span> &middot; Gene Regulatory Network Atlas &middot; CAIRN Institute</div>
+
+<!-- Detail panel (tooltip) -->
+<div class="detail-panel" id="detailPanel">
+  <h3 id="dpTitle"></h3>
+  <div class="dp-full" id="dpFull"></div>
+  <div class="dp-desc" id="dpDesc"></div>
+  <div class="dp-ev" id="dpEv"></div>
+</div>
+
+<style>
+.outcome-list{display:flex;flex-direction:column;gap:8px}
+.outcome-item{display:flex;align-items:flex-start;gap:10px;padding:8px;border-radius:8px;cursor:pointer;transition:background 0.2s}
+.outcome-item:hover{background:rgba(94,234,212,0.06)}
+.outcome-icon{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;flex-shrink:0}
+.outcome-name{font-size:12px;font-weight:700;color:#e2e8f0}
+.outcome-desc{font-size:10.5px;color:#64748b;margin-top:1px}
+</style>
+
+<script>
+(function(){
+  "use strict";
+
+  // Detail panel logic
+  var dp = document.getElementById("detailPanel");
+  var dpTitle = document.getElementById("dpTitle");
+  var dpFull = document.getElementById("dpFull");
+  var dpDesc = document.getElementById("dpDesc");
+  var dpEv = document.getElementById("dpEv");
+  var pinned = null;
+
+  function showDetail(el, x, y) {
+    var gene = el.getAttribute("data-gene");
+    var full = el.getAttribute("data-full");
+    var desc = el.getAttribute("data-desc");
+    var ev = el.getAttribute("data-ev");
+    var info = el.getAttribute("data-info");
+    var src = el.getAttribute("data-src");
+    var n = el.getAttribute("data-n");
+
+    if (gene) {
+      dpTitle.textContent = gene;
+      dpFull.textContent = full || "";
+      dpDesc.textContent = desc || "";
+      dpEv.textContent = ev || "";
+    } else if (info) {
+      dpTitle.textContent = el.textContent.trim().split("\n")[0];
+      dpFull.textContent = "";
+      dpDesc.textContent = info;
+      dpEv.textContent = "";
+    } else if (src) {
+      dpTitle.textContent = src;
+      dpFull.textContent = n + " evidence records";
+      dpDesc.textContent = "Binding or regulatory evidence from the " + src + " database.";
+      dpEv.textContent = "";
+    } else {
+      return;
+    }
+
+    // Position
+    var pw = dp.offsetWidth || 280;
+    var ph = dp.offsetHeight || 120;
+    var lx = x + 16;
+    var ly = y - 10;
+    if (lx + pw > window.innerWidth - 12) lx = x - pw - 12;
+    if (ly + ph > window.innerHeight - 12) ly = window.innerHeight - ph - 12;
+    if (ly < 8) ly = 8;
+    dp.style.left = lx + "px";
+    dp.style.top = ly + "px";
+    dp.classList.add("visible");
+  }
+
+  function hideDetail() {
+    if (!pinned) dp.classList.remove("visible");
+  }
+
+  // Attach listeners to all interactive elements
+  var interactives = document.querySelectorAll(".gene-node, .trait-chip, .outcome-item, .ev-seg, .hub");
+  interactives.forEach(function(el) {
+    el.addEventListener("mouseenter", function(e) {
+      if (!pinned) showDetail(el, e.clientX, e.clientY);
+    });
+    el.addEventListener("mousemove", function(e) {
+      if (!pinned) {
+        var pw = dp.offsetWidth || 280;
+        var ph = dp.offsetHeight || 120;
+        var lx = e.clientX + 16;
+        var ly = e.clientY - 10;
+        if (lx + pw > window.innerWidth - 12) lx = e.clientX - pw - 12;
+        if (ly + ph > window.innerHeight - 12) ly = window.innerHeight - ph - 12;
+        if (ly < 8) ly = 8;
+        dp.style.left = lx + "px";
+        dp.style.top = ly + "px";
+      }
+    });
+    el.addEventListener("mouseleave", hideDetail);
+    el.addEventListener("click", function(e) {
+      e.stopPropagation();
+      if (pinned === el) {
+        pinned = null;
+        dp.classList.remove("visible");
+      } else {
+        pinned = el;
+        showDetail(el, e.clientX, e.clientY);
+      }
+    });
+  });
+
+  document.addEventListener("click", function() {
+    pinned = null;
+    dp.classList.remove("visible");
+  });
+
+  // Draw SVG connection curves
+  function drawConnections() {
+    var svg = document.getElementById("flowSvg");
+    var wrap = document.getElementById("flowWrap");
+    if (!svg || !wrap) return;
+
+    var rect = wrap.getBoundingClientRect();
+    svg.setAttribute("viewBox", "0 0 " + rect.width + " " + rect.height);
+    svg.innerHTML = "";
+
+    var hub = document.getElementById("hubNode");
+    if (!hub) return;
+    var hubRect = hub.getBoundingClientRect();
+    var hx = hubRect.left + hubRect.width / 2 - rect.left;
+    var hy = hubRect.top + hubRect.height / 2 - rect.top;
+
+    // Helper: draw a curved line from source element to hub
+    function curveToHub(el, color, opacity, fromSide) {
+      var r = el.getBoundingClientRect();
+      var ex, ey;
+      if (fromSide === "right") {
+        ex = r.right - rect.left;
+        ey = r.top + r.height / 2 - rect.top;
+      } else if (fromSide === "left") {
+        ex = r.left - rect.left;
+        ey = r.top + r.height / 2 - rect.top;
+      } else if (fromSide === "bottom") {
+        ex = r.left + r.width / 2 - rect.left;
+        ey = r.bottom - rect.top;
+      } else {
+        ex = r.left + r.width / 2 - rect.left;
+        ey = r.top - rect.top;
+      }
+
+      var dx = hx - ex;
+      var dy = hy - ey;
+      var cx1, cy1, cx2, cy2;
+
+      if (fromSide === "right") {
+        cx1 = ex + dx * 0.5;
+        cy1 = ey;
+        cx2 = hx - dx * 0.2;
+        cy2 = hy;
+      } else if (fromSide === "left") {
+        cx1 = ex + dx * 0.5;
+        cy1 = ey;
+        cx2 = hx - dx * 0.2;
+        cy2 = hy;
+      } else if (fromSide === "bottom") {
+        cx1 = ex;
+        cy1 = ey + dy * 0.5;
+        cx2 = hx;
+        cy2 = hy - dy * 0.3;
+      } else {
+        cx1 = ex;
+        cy1 = ey + dy * 0.5;
+        cx2 = hx;
+        cy2 = hy - dy * 0.3;
+      }
+
+      var path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      path.setAttribute("d", "M" + ex + "," + ey + " C" + cx1 + "," + cy1 + " " + cx2 + "," + cy2 + " " + hx + "," + hy);
+      path.setAttribute("fill", "none");
+      path.setAttribute("stroke", color);
+      path.setAttribute("stroke-width", "1.5");
+      path.setAttribute("opacity", opacity || "0.25");
+      svg.appendChild(path);
+    }
+
+    function curveFromHub(el, color, opacity, toSide) {
+      var r = el.getBoundingClientRect();
+      var ex, ey;
+      if (toSide === "left") {
+        ex = r.left - rect.left;
+        ey = r.top + r.height / 2 - rect.top;
+      } else if (toSide === "right") {
+        ex = r.right - rect.left;
+        ey = r.top + r.height / 2 - rect.top;
+      } else {
+        ex = r.left + r.width / 2 - rect.left;
+        ey = r.top - rect.top;
+      }
+
+      var dx = ex - hx;
+      var dy = ey - hy;
+      var cx1, cy1, cx2, cy2;
+
+      if (toSide === "left" || toSide === "right") {
+        cx1 = hx + dx * 0.3;
+        cy1 = hy;
+        cx2 = ex - dx * 0.4;
+        cy2 = ey;
+      } else {
+        cx1 = hx;
+        cy1 = hy + dy * 0.4;
+        cx2 = ex;
+        cy2 = ey - dy * 0.3;
+      }
+
+      var path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      path.setAttribute("d", "M" + hx + "," + hy + " C" + cx1 + "," + cy1 + " " + cx2 + "," + cy2 + " " + ex + "," + ey);
+      path.setAttribute("fill", "none");
+      path.setAttribute("stroke", color);
+      path.setAttribute("stroke-width", "1.5");
+      path.setAttribute("opacity", opacity || "0.25");
+      svg.appendChild(path);
+    }
+
+    // GWAS traits -> hub
+    document.querySelectorAll(".trait-chip").forEach(function(el) {
+      var cls = el.className;
+      var c = "#94a3b8";
+      if (cls.indexOf("cat-diabetes") >= 0) c = "#fb923c";
+      else if (cls.indexOf("cat-glucose") >= 0) c = "#facc15";
+      else if (cls.indexOf("cat-bmi") >= 0) c = "#a855f7";
+      else if (cls.indexOf("cat-lipids") >= 0) c = "#38bdf8";
+      else if (cls.indexOf("cat-cardio") >= 0) c = "#f43f5e";
+      else if (cls.indexOf("cat-cancer") >= 0) c = "#34d399";
+      curveToHub(el, c, "0.18", "right");
+    });
+
+    // Upstream -> hub
+    document.querySelectorAll(".gene-node.upstream").forEach(function(el) {
+      var c = "#818cf8";
+      if (el.className.indexOf("beta-cell") >= 0) c = "#fb923c";
+      else if (el.className.indexOf("wnt") >= 0) c = "#5eead4";
+      curveToHub(el, c, "0.3", "bottom");
+    });
+
+    // Hub -> downstream
+    document.querySelectorAll(".gene-node.downstream").forEach(function(el) {
+      var c = "#38bdf8";
+      if (el.className.indexOf("wnt-t") >= 0) c = "#5eead4";
+      else if (el.className.indexOf("cycle") >= 0) c = "#facc15";
+      else if (el.className.indexOf("vasc") >= 0) c = "#f43f5e";
+      curveFromHub(el, c, "0.3", "top");
+    });
+
+    // Hub -> outcomes
+    document.querySelectorAll(".outcome-item").forEach(function(el) {
+      curveFromHub(el, "#5eead4", "0.12", "left");
+    });
+  }
+
+  // Hover highlighting
+  var allNodes = document.querySelectorAll(".gene-node, .trait-chip, .outcome-item");
+  allNodes.forEach(function(el) {
+    el.addEventListener("mouseenter", function() {
+      el.style.zIndex = "10";
+    });
+    el.addEventListener("mouseleave", function() {
+      el.style.zIndex = "";
+    });
+  });
+
+  // Initial draw + redraw on resize
+  var resizeTimer;
+  function scheduleRedraw() {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(drawConnections, 80);
+  }
+  window.addEventListener("resize", scheduleRedraw);
+  // Draw after layout settles
+  setTimeout(drawConnections, 100);
+  setTimeout(drawConnections, 500);
+})();
+</script>
+</body>
+</html>

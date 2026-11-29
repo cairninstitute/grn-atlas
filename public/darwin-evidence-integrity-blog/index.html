@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Evidence Integrity, Reproducibility, and Five New Analytical Skills in Darwin</title>
+  <meta name="description" content="A transparency update: how we audited every evidence claim in the atlas, gated uncalibrated data, made builds reproducible, and added five new analytical skills." />
+  <link rel="canonical" href="https://www.cairninstitute.com/blogs/Darwin/darwin-evidence-integrity-blog/" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="Evidence Integrity, Reproducibility, and Five New Analytical Skills in Darwin" />
+  <meta property="og:description" content="Auditing every evidence claim, gating uncalibrated signs, scoring plant projections independently, and making every build verifiable from source." />
+  <meta name="twitter:card" content="summary_large_image" />
+  <style>
+    :root { --fg:#111827; --muted:#4b5563; --border:#d1d5db; --bg:#fff; --accent:#0f766e; --code-bg:#f3f4f6; --accent-light:#f0fdfa; --warn:#b45309; --warn-bg:#fffbeb; }
+    html,body { margin:0; padding:0; background:var(--bg); color:var(--fg); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; line-height:1.65; }
+    main { max-width:920px; margin:0 auto; padding:40px 24px 80px; }
+    h1,h2,h3 { line-height:1.25; margin-top:1.6em; margin-bottom:.6em; }
+    h1:first-child { margin-top:0; }
+    p,ul,ol,table,blockquote { margin:0 0 1em; }
+    .meta { color:var(--muted); margin-bottom:.4em; }
+    .tags { color:var(--accent); font-weight:600; margin-bottom:1.4em; }
+    table { width:100%; border-collapse:collapse; font-size:.96rem; }
+    th,td { border:1px solid var(--border); padding:10px 12px; text-align:left; vertical-align:top; }
+    th { background:#f9fafb; }
+    code { background:var(--code-bg); padding:.16em .38em; border-radius:4px; font-size:.94em; }
+    .site-header { display:flex; align-items:center; justify-content:space-between; max-width:920px; margin:0 auto; padding:16px 24px; }
+    .site-header a { color:var(--fg); text-decoration:none; }
+    .logo-group { display:flex; align-items:center; gap:12px; }
+    .logo-group img { width:40px; height:40px; border-radius:6px; }
+    .logo-group span { font-size:1.1rem; font-weight:700; }
+    .site-header nav { display:flex; gap:24px; font-size:.95rem; }
+    .site-header nav a { color:var(--muted); }
+    .site-header nav a:hover { color:var(--accent); }
+    .header-rule { max-width:920px; margin:0 auto; border:0; border-top:1px solid var(--border); }
+    .callout { border-left:4px solid var(--accent); background:var(--accent-light); padding:14px 18px; margin:1.25em 0; border-radius:0 8px 8px 0; }
+    .callout-warn { border-left:4px solid var(--warn); background:var(--warn-bg); padding:14px 18px; margin:1.25em 0; border-radius:0 8px 8px 0; }
+    .footer { margin-top:2.5em; color:var(--muted); font-size:.95rem; }
+    blockquote { border-left:4px solid var(--accent); background:var(--accent-light); padding:14px 18px; margin:1.25em 0; font-style:italic; font-size:1.08rem; }
+    blockquote p { margin:0; }
+    .summary-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(160px, 1fr)); gap:12px; margin:1.2em 0 1.6em; }
+    .summary-card { border:1px solid var(--border); border-radius:10px; padding:16px 20px; }
+    .summary-card .num { font-size:1.7rem; font-weight:700; color:var(--accent); line-height:1.2; }
+    .summary-card .label { color:var(--muted); font-size:.92rem; margin-top:4px; }
+    hr { border:0; border-top:1px solid var(--border); margin:2em 0; }
+    .phase-badge { display:inline-block; background:var(--accent); color:#fff; font-size:.78rem; font-weight:700; padding:3px 10px; border-radius:12px; margin-right:8px; vertical-align:middle; }
+    figure { margin:1.35em 0 1.7em; }
+    figure svg { width:100%; border:1px solid var(--border); border-radius:10px; display:block; background:#fff; }
+    figcaption { color:var(--muted); font-size:.95rem; margin-top:.55em; }
+    .skill-list { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:1em 0; }
+    .skill-item { border:1px solid var(--border); border-radius:8px; padding:12px 14px; }
+    .skill-item .name { font-weight:700; color:var(--accent); font-size:.95rem; }
+    .skill-item .desc { color:var(--muted); font-size:.88rem; margin-top:3px; line-height:1.4; }
+    @media (max-width:640px) {
+      main { padding:28px 18px 56px; }
+      .site-header { padding:14px 18px; }
+      .site-header nav { gap:12px; font-size:.85rem; }
+      .site-header nav a:nth-child(2),.site-header nav a:nth-child(3) { display:none; }
+      .summary-grid { grid-template-columns:1fr; }
+      .skill-list { grid-template-columns:1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <a href="https://www.cairninstitute.com/" class="logo-group">
+      <img src="cairn-logo.jpg" alt="CAIRN Institute" />
+      <span>CAIRN Institute</span>
+    </a>
+    <nav>
+      <a href="https://www.cairninstitute.com/">Home</a>
+      <a href="https://www.cairninstitute.com/about">About</a>
+      <a href="https://www.cairninstitute.com/projects">Projects</a>
+      <a href="mailto:info@cairninstitute.com">Contact</a>
+    </nav>
+  </header>
+  <hr class="header-rule" />
+  <main>
+    <h1>Evidence Integrity, Reproducibility, and Five New Analytical Skills</h1>
+    <p class="meta">30 November 2026 &middot; Author: CAIRN Institute</p>
+    <p class="tags">Darwin &middot; Evidence Integrity &middot; Reproducibility &middot; Transparency</p>
+
+    <p>This post is about the work between the features &mdash; the kind that doesn&rsquo;t produce new buttons but determines whether the existing ones tell the truth. Over the past two weeks we audited every evidence claim in Darwin&rsquo;s atlas, gated data that hadn&rsquo;t earned its tier, scored plant projections against independent evidence, made every build verifiable from source, and added five new analytical skills along the way.</p>
+
+    <div class="summary-grid">
+      <div class="summary-card"><div class="num">37,030</div><div class="label">Edges moved to exploratory tier</div></div>
+      <div class="summary-card"><div class="num">414,521</div><div class="label">Cis-support scores computed</div></div>
+      <div class="summary-card"><div class="num">14</div><div class="label">Sources hash-verified at build</div></div>
+      <div class="summary-card"><div class="num">4</div><div class="label">Interactive visual demos</div></div>
+      <div class="summary-card"><div class="num">5</div><div class="label">New analytical skills</div></div>
+    </div>
+
+    <hr />
+
+    <h2><span class="phase-badge">1</span>Evidence Integrity</h2>
+
+    <p>The atlas holds 7 million evidence records from 14 sources. We found four categories of problem where the data was defensible but the labels were not &mdash; and fixed each one.</p>
+
+    <h3>SIGNOR: separating transcription from signaling</h3>
+
+    <p>SIGNOR curates causal molecular interactions &mdash; both transcriptional regulation and post-translational signaling (phosphorylation, ubiquitination, protein-protein activation). The atlas was loading all of them into the transcriptional graph. We split 19,098 post-translational edges into a dedicated signaling layer where they belong, and built a new skill to query them (more on that below).</p>
+
+    <div class="callout">
+      <strong>What changed:</strong> SIGNOR edges now live in two layers. Transcriptional edges stay in the main graph. Post-translational edges &mdash; kinase cascades, receptor signaling, protein degradation &mdash; are in <code>regulatory_layer_edges</code>, queryable through the new signaling-layer skill. Nothing was deleted; the data was reclassified.
+    </div>
+
+    <h3>Perturbation signs: gating by calibration</h3>
+
+    <p>Darwin derives regulatory direction (activation or repression) from perturbation experiments: if knocking out TF&nbsp;X causes gene&nbsp;Y to drop, that suggests activation. But not all species and sign classes calibrate equally. Human activation passes at 87.5% precision over 1,497 cases. Human repression scored 21.2%. Both Arabidopsis classes failed on fewer than 50 calibration cases each.</p>
+
+    <p>Previously, all perturbation-signed edges were in the default graph regardless of calibration. Now:</p>
+
+    <table>
+      <thead><tr><th>Sign class</th><th>Precision</th><th>Cases</th><th>Tier</th></tr></thead>
+      <tbody>
+        <tr><td>Human activation</td><td>87.5%</td><td>1,497</td><td><code>perturbation</code> (observed)</td></tr>
+        <tr><td>Human repression</td><td>21.2%</td><td>1,219</td><td><code>perturbation_exploratory</code></td></tr>
+        <tr><td>Arabidopsis activation</td><td>Thin calibration</td><td>49</td><td><code>perturbation_exploratory</code></td></tr>
+        <tr><td>Arabidopsis repression</td><td>Thin calibration</td><td>8</td><td><code>perturbation_exploratory</code></td></tr>
+        <tr><td>Mouse (both)</td><td>Mixed</td><td>770</td><td><code>perturbation_exploratory</code></td></tr>
+      </tbody>
+    </table>
+
+    <p>12,182 edges remain in the observed tier. 37,030 moved to <code>perturbation_exploratory</code> &mdash; still accessible via <code>include_exploratory</code>, but no longer presented as confident regulatory directions.</p>
+
+    <h3>Plant projected edges: honest labels</h3>
+
+    <p>Orthology-transferred edges &mdash; regulatory relationships projected from a model organism to a crop species &mdash; were labeled identically to edges measured in that species. We backfilled all projected plant edges with explicit <code>inferred</code> labels so users always know which evidence is native and which is transferred.</p>
+
+    <h3>Source traceability audit</h3>
+
+    <p>We wrote <code>audit_source_traceability.py</code> to answer: <em>can every edge be traced back to the source it claims?</em> The audit compares each source&rsquo;s cached input file against the edges in the atlas, resolving identifiers through the project&rsquo;s own gene resolver. Results across 11 source/species pairs:</p>
+
+    <table>
+      <thead><tr><th>Source</th><th>Species</th><th>Edges</th><th>Untraceable</th></tr></thead>
+      <tbody>
+        <tr><td>CollecTRI</td><td>human</td><td>45,425</td><td>0</td></tr>
+        <tr><td>DoRothEA</td><td>human</td><td>15,117</td><td>0</td></tr>
+        <tr><td>SIGNOR</td><td>human</td><td>2,782</td><td>13 (0.5%)</td></tr>
+        <tr><td>TRRUST</td><td>human</td><td>4,859</td><td>0</td></tr>
+        <tr><td>ATRM</td><td>arabidopsis</td><td>1,431</td><td>0</td></tr>
+        <tr><td>PlantRegMap</td><td>arabidopsis</td><td>91,850</td><td>0</td></tr>
+        <tr><td>PlantRegMap</td><td>potato</td><td>11,409</td><td>0</td></tr>
+      </tbody>
+    </table>
+
+    <p>Over 99.9% of edges trace cleanly. The 13 untraceable SIGNOR edges are from upstream drift &mdash; records present in the cached file but absent from today&rsquo;s OmniPath API. That is exactly what source pinning (Phase&nbsp;5) is designed to catch.</p>
+
+    <h3>HY5 case study: corrected</h3>
+
+    <p>Our published HY5 case study described &ldquo;20 feedback loops&rdquo; in the Arabidopsis light-signaling network. On re-examination, the actual count is <strong>427 reciprocal binding partners</strong> &mdash; gene pairs where both genes show binding evidence at each other&rsquo;s promoter. None carry a regulatory sign in both directions; every one rests on occupancy data (ChIP-Atlas, ConnecTF, PlantTFDB). The 20 were a selected illustration, not a measured total.</p>
+
+    <div class="callout-warn">
+      <strong>Correction:</strong> &ldquo;20 feedback loops&rdquo; &rarr; &ldquo;427 reciprocal binding partners, 20 highlighted.&rdquo; Loop-type classifications (reinforcing, balancing, cross-pathway) are now marked as interpretation, not data. &ldquo;Experimentally validated&rdquo; has been replaced with evidence-type-specific language that distinguishes binding occupancy from perturbation-derived regulation.
+    </div>
+
+    <p>The human BEELINE benchmark &mdash; which showed a perfect AUROC of 1.0 &mdash; was also retired. The score was an artifact of ranking by atlas confidence, which incorporates the benchmark&rsquo;s own source (TRRUST) as a component. The benchmark report now carries status <code>retired_not_independent</code>.</p>
+
+    <hr />
+
+    <h2><span class="phase-badge">2</span>Independent Evidence for Plant Projections</h2>
+
+    <p>Orthology transfer gives crop species a regulatory network, but every transferred edge carries the question: <em>does this relationship actually hold in the recipient species?</em> We now answer that per-edge.</p>
+
+    <p><strong>Cis-support scoring</strong> checks whether the target gene&rsquo;s promoter in the recipient species contains a JASPAR motif match for the predicted regulator&rsquo;s binding domain. 414,521 edges across all species now carry a cis-support score. A high score means the regulatory logic is plausible from sequence alone, independent of the orthology transfer.</p>
+
+    <p>Gold-standard calibration against 94 literature-curated edges in petunia and tomato is documented with case counts and confidence intervals. As expected with thin calibration data, the score is publishable as a ranking that prioritizes validation &mdash; not as a promotion rule. We report the result either way, following the precedent of publishing failed gates rather than shipping past them.</p>
+
+    <hr />
+
+    <h2><span class="phase-badge">3</span>Visual Demonstrations</h2>
+
+    <p>Four interactive demos, each a lazy-loaded JSX component in the Darwin UI:</p>
+
+    <div class="skill-list">
+      <div class="skill-item">
+        <div class="name">Evidence-Tier Slider</div>
+        <div class="desc">Watch the Arabidopsis feedback core grow and merge as each evidence source is switched on. Built from 59 cached analysis runs &mdash; the same tool that QA&rsquo;d the Phase&nbsp;1 evidence changes.</div>
+      </div>
+      <div class="skill-item">
+        <div class="name">Sign Prediction Analysis</div>
+        <div class="desc">Four sign-inference methods &mdash; expression correlation, perturbation consensus, supervised logistic model, and Geneformer embeddings &mdash; compared head-to-head, with per-method precision and coverage.</div>
+      </div>
+      <div class="skill-item">
+        <div class="name">Closing the Clock</div>
+        <div class="desc">Arabidopsis circadian clock modules with candidate return arms that would close the oscillator loop. Each candidate edge shows its evidence tier and what closing it would mean for circuit behavior.</div>
+      </div>
+      <div class="skill-item">
+        <div class="name">Root Cell-Type Regulatory Map</div>
+        <div class="desc">TF activity painted on an Arabidopsis root cross-section, driven by scRNA-seq cluster expression data. A new backend endpoint serves TF expression breakdown across cell types.</div>
+      </div>
+    </div>
+
+    <hr />
+
+    <h2><span class="phase-badge">4</span>Five New Analytical Skills</h2>
+
+    <p>These aren&rsquo;t standalone features &mdash; each one turns a Phase&nbsp;1 or Phase&nbsp;2 data layer into something queryable.</p>
+
+    <div class="skill-list">
+      <div class="skill-item">
+        <div class="name">Signaling Layer</div>
+        <div class="desc">Query the protein-level regulatory layer: which kinases phosphorylate a TF, which receptors reach a transcription factor through signaling cascades. The SIGNOR edges that Phase&nbsp;1 moved out of the transcriptional graph now have a home.</div>
+      </div>
+      <div class="skill-item">
+        <div class="name">Build Diff</div>
+        <div class="desc">Compare two atlas builds to identify what changed and which source caused the drift. Takes content digest files and reports table-level row count changes, digest deltas, and source hash drift.</div>
+      </div>
+      <div class="skill-item">
+        <div class="name">Kinetic Model</div>
+        <div class="desc">Simulate a signed regulatory circuit as a Hill-function ODE system. Sweeps Hill coefficients and degradation rates to classify whether a feedback loop oscillates, switches, or is monostable. Parameters are labeled as model assumptions, never as measurements.</div>
+      </div>
+      <div class="skill-item">
+        <div class="name">Projection Validation</div>
+        <div class="desc">Assess whether an orthology-transferred edge has independent evidence in its recipient species. Reports cis-support scores, chromatin peaks, and expression data per edge, per TF, or as a whole-species summary.</div>
+      </div>
+      <div class="skill-item">
+        <div class="name">Natural Variation</div>
+        <div class="desc">Query which promoter variants across accessions gain or lose a TF binding site. Currently reports readiness status and existing motif infrastructure; full functionality awaits a variant panel (e.g., 1001 Genomes for Arabidopsis).</div>
+      </div>
+    </div>
+
+    <p>All five have functional tests and LLM routing test cases (359 total across the full skill inventory of 121 skills).</p>
+
+    <hr />
+
+    <h2><span class="phase-badge">5</span>Reproducible Builds</h2>
+
+    <p>A gene regulatory atlas is only as trustworthy as its ability to be rebuilt from source. We closed five gaps:</p>
+
+    <h3>Source pinning</h3>
+    <p>Every source loader already hashes its input data at fetch time. We now export those hashes to a committed <code>source_lock.json</code> file (14 sources, each with SHA-256, version, and URL) and verify them at build time. If any source&rsquo;s content has drifted since the last release, the build fails loudly with expected and actual hashes.</p>
+
+    <h3>Compute pinning</h3>
+    <p>All scientific packages in <code>requirements.txt</code> are pinned with <code>==</code> versions. The 600,000 rows in <code>directed_inferred_edges</code> come from scikit-learn&rsquo;s gradient-boosting and random-forest regressors, whose tree construction changes between releases &mdash; so the same seed on a different scikit-learn produces different edges. Exact pins prevent that.</p>
+
+    <h3>Build metadata</h3>
+    <p>Every build now records its Python version, resolved package versions (as JSON), and UTC timestamp into a <code>build_metadata</code> table in the database. This table is excluded from content digests (it&rsquo;s session-layer data, not atlas content), but it means any database can answer &ldquo;what built me?&rdquo;</p>
+
+    <h3>Content digest</h3>
+    <p>A committed expected digest (<code>expected_digest.sha256</code>) is compared against the actual content digest at verification time. The digest is order-independent, computed over canonical row representations with volatile columns (timestamps, surrogate IDs) excluded. Two builds of the same atlas inputs produce the same digest even though they are never byte-identical.</p>
+
+    <h3>Build chain</h3>
+    <p>The Phase&nbsp;1 database migrations (SIGNOR layer split, projected sign labels, perturbation gating) are now wired into the Makefile&rsquo;s bootstrap target. A fresh clone runs <code>make bootstrap</code> and gets the same database that produced the current release &mdash; including every evidence tier change described above.</p>
+
+    <figure>
+      <svg viewBox="0 0 860 180" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif">
+        <defs>
+          <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#0f766e"/></marker>
+        </defs>
+        <rect x="10" y="45" width="110" height="44" rx="8" fill="#f0fdfa" stroke="#0f766e" stroke-width="1.5"/>
+        <text x="65" y="64" text-anchor="middle" font-size="10" font-weight="700" fill="#0f766e">fetch + hash</text>
+        <text x="65" y="78" text-anchor="middle" font-size="8.5" fill="#4b5563">14 sources</text>
+
+        <path d="M124 67H140" stroke="#0f766e" marker-end="url(#arr)" fill="none" stroke-width="1.2"/>
+
+        <rect x="144" y="45" width="110" height="44" rx="8" fill="#f0fdfa" stroke="#0f766e" stroke-width="1.5"/>
+        <text x="199" y="64" text-anchor="middle" font-size="10" font-weight="700" fill="#0f766e">build db</text>
+        <text x="199" y="78" text-anchor="middle" font-size="8.5" fill="#4b5563">pinned packages</text>
+
+        <path d="M258 67H274" stroke="#0f766e" marker-end="url(#arr)" fill="none" stroke-width="1.2"/>
+
+        <rect x="278" y="45" width="130" height="44" rx="8" fill="#f0fdfa" stroke="#0f766e" stroke-width="1.5"/>
+        <text x="343" y="64" text-anchor="middle" font-size="10" font-weight="700" fill="#0f766e">phase1 migrations</text>
+        <text x="343" y="78" text-anchor="middle" font-size="8.5" fill="#4b5563">classify + gate</text>
+
+        <path d="M412 67H428" stroke="#0f766e" marker-end="url(#arr)" fill="none" stroke-width="1.2"/>
+
+        <rect x="432" y="45" width="130" height="44" rx="8" fill="#f0fdfa" stroke="#0f766e" stroke-width="1.5"/>
+        <text x="497" y="64" text-anchor="middle" font-size="10" font-weight="700" fill="#0f766e">rebuild derived</text>
+        <text x="497" y="78" text-anchor="middle" font-size="8.5" fill="#4b5563">promote + infer</text>
+
+        <path d="M566 67H582" stroke="#0f766e" marker-end="url(#arr)" fill="none" stroke-width="1.2"/>
+
+        <rect x="586" y="45" width="120" height="44" rx="8" fill="#f0fdfa" stroke="#0f766e" stroke-width="1.5"/>
+        <text x="646" y="64" text-anchor="middle" font-size="10" font-weight="700" fill="#0f766e">verify + audit</text>
+        <text x="646" y="78" text-anchor="middle" font-size="8.5" fill="#4b5563">digest + lock</text>
+
+        <path d="M710 67H726" stroke="#0f766e" marker-end="url(#arr)" fill="none" stroke-width="1.2"/>
+
+        <rect x="730" y="45" width="110" height="44" rx="8" fill="#f0fdfa" stroke="#0f766e" stroke-width="1.5"/>
+        <text x="785" y="64" text-anchor="middle" font-size="10" font-weight="700" fill="#0f766e">release</text>
+        <text x="785" y="78" text-anchor="middle" font-size="8.5" fill="#4b5563">compare digest</text>
+
+        <!-- Verification arc -->
+        <path d="M65 42Q65 18 425 18Q785 18 785 42" stroke="#0f766e" stroke-width="1.5" fill="none" stroke-dasharray="4 3"/>
+        <text x="425" y="14" text-anchor="middle" font-size="9" font-weight="600" fill="#0f766e">make bootstrap (end-to-end, single command)</text>
+
+        <!-- Bottom: what each step pins -->
+        <text x="65" y="110" text-anchor="middle" font-size="8" fill="#4b5563">source_lock.json</text>
+        <text x="199" y="110" text-anchor="middle" font-size="8" fill="#4b5563">build_metadata</text>
+        <text x="343" y="110" text-anchor="middle" font-size="8" fill="#4b5563">evidence tiers</text>
+        <text x="497" y="110" text-anchor="middle" font-size="8" fill="#4b5563">derived layers</text>
+        <text x="646" y="110" text-anchor="middle" font-size="8" fill="#4b5563">content_digest.json</text>
+        <text x="785" y="110" text-anchor="middle" font-size="8" fill="#4b5563">expected_digest.sha256</text>
+
+        <line x1="65" y1="92" x2="65" y2="102" stroke="#d1d5db" stroke-width="1"/>
+        <line x1="199" y1="92" x2="199" y2="102" stroke="#d1d5db" stroke-width="1"/>
+        <line x1="343" y1="92" x2="343" y2="102" stroke="#d1d5db" stroke-width="1"/>
+        <line x1="497" y1="92" x2="497" y2="102" stroke="#d1d5db" stroke-width="1"/>
+        <line x1="646" y1="92" x2="646" y2="102" stroke="#d1d5db" stroke-width="1"/>
+        <line x1="785" y1="92" x2="785" y2="102" stroke="#d1d5db" stroke-width="1"/>
+      </svg>
+      <figcaption>The reproducible build chain: every step produces a verifiable artifact, and the whole sequence runs from a single <code>make bootstrap</code> command.</figcaption>
+    </figure>
+
+    <h3>Source redistribution</h3>
+    <p>Of the 14 data sources, 6 are redistributable under their upstream licenses and 7 are not (requiring users to fetch them directly). This is documented in <code>SOURCE_REDISTRIBUTION.md</code> with per-source license classifications. Hashes verify that a fresh fetch matches the expected content; redistributable sources can additionally be archived for full reproducibility even after upstream changes.</p>
+
+    <hr />
+
+    <h2>What This Means for Users</h2>
+
+    <p>The atlas still has the same 142,253 genes, 4.2 million interactions, and 8 species. The numbers on the site haven&rsquo;t changed. What changed is the confidence you can place in them:</p>
+
+    <ul>
+      <li><strong>Every evidence claim is traceable</strong> to the source file that produced it</li>
+      <li><strong>Regulatory directions are gated</strong> by measured calibration &mdash; uncalibrated signs are available but clearly marked</li>
+      <li><strong>Projected edges are labeled</strong> as inferred, with per-edge independent evidence scores</li>
+      <li><strong>Builds are verifiable</strong> from a content digest, source lock, and committed expected hash</li>
+      <li><strong>Published claims have been corrected</strong> where labels did not match the underlying data</li>
+    </ul>
+
+    <div class="callout">
+      <strong>Our standard:</strong> Curated, inferred, and predicted data are always labeled distinctly from measured data. A failed calibration gate is published as a failed gate, not shipped past. If a published figure was wrong, we correct it and explain what changed. This is how we think scientific software should work.
+    </div>
+
+    <div class="footer">
+      <p>&copy; 2026 CAIRN Institute. Darwin is source-available software. All rights reserved.</p>
+    </div>
+  </main>
+</body>
+</html>

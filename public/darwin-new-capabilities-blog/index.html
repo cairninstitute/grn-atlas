@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Darwin's New Capabilities: Systems Biology, Network Control, and Bench Verification</title>
+  <meta name="description" content="16 new skills bring systems-level reasoning, GWAS-to-mechanism tracing, Boolean network dynamics, feedback control discovery, and a complete molecular cloning verification pipeline to Darwin." />
+  <link rel="canonical" href="https://www.cairninstitute.com/blogs/Darwin/darwin-new-capabilities-blog/" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="Darwin's New Capabilities: Systems Biology, Network Control, and Bench Verification" />
+  <meta property="og:description" content="16 new skills: GWAS-to-mechanism, Boolean dynamics, feedback control, allele-specific binding, biosafety screening, and a full CloneLab molecular cloning suite." />
+  <meta name="twitter:card" content="summary_large_image" />
+  <style>
+    :root { --fg:#111827; --muted:#4b5563; --border:#d1d5db; --bg:#fff; --accent:#0f766e; --code-bg:#f3f4f6; --accent-light:#f0fdfa; }
+    html,body { margin:0; padding:0; background:var(--bg); color:var(--fg); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; line-height:1.65; }
+    main { max-width:920px; margin:0 auto; padding:40px 24px 80px; }
+    h1,h2,h3 { line-height:1.25; margin-top:1.6em; margin-bottom:.6em; }
+    h1:first-child { margin-top:0; }
+    p,ul,ol,table,blockquote { margin:0 0 1em; }
+    .meta { color:var(--muted); margin-bottom:.4em; }
+    .tags { color:var(--accent); font-weight:600; margin-bottom:1.4em; }
+    table { width:100%; border-collapse:collapse; font-size:.96rem; }
+    th,td { border:1px solid var(--border); padding:10px 12px; text-align:left; vertical-align:top; }
+    th { background:#f9fafb; }
+    code { background:var(--code-bg); padding:.16em .38em; border-radius:4px; font-size:.94em; }
+    .site-header { display:flex; align-items:center; justify-content:space-between; max-width:920px; margin:0 auto; padding:16px 24px; }
+    .site-header a { color:var(--fg); text-decoration:none; }
+    .logo-group { display:flex; align-items:center; gap:12px; }
+    .logo-group img { width:40px; height:40px; border-radius:6px; }
+    .logo-group span { font-size:1.1rem; font-weight:700; }
+    .site-header nav { display:flex; gap:24px; font-size:.95rem; }
+    .site-header nav a { color:var(--muted); }
+    .site-header nav a:hover { color:var(--accent); }
+    .header-rule { max-width:920px; margin:0 auto; border:0; border-top:1px solid var(--border); }
+    .callout { border-left:4px solid var(--accent); background:var(--accent-light); padding:14px 18px; margin:1.25em 0; border-radius:0 8px 8px 0; }
+    .footer { margin-top:2.5em; color:var(--muted); font-size:.95rem; }
+    blockquote { border-left:4px solid var(--accent); background:var(--accent-light); padding:14px 18px; margin:1.25em 0; font-style:italic; font-size:1.08rem; }
+    blockquote p { margin:0; }
+    figure { margin:1.35em 0 1.7em; }
+    figure svg { width:100%; border:1px solid var(--border); border-radius:10px; display:block; background:#fff; }
+    figcaption { color:var(--muted); font-size:.95rem; margin-top:.55em; }
+    .summary-grid { display:grid; grid-template-columns:repeat(3, 1fr); gap:12px; margin:1.2em 0 1.6em; }
+    .summary-card { border:1px solid var(--border); border-radius:10px; padding:16px 20px; }
+    .summary-card .num { font-size:1.7rem; font-weight:700; color:var(--accent); line-height:1.2; }
+    .summary-card .label { color:var(--muted); font-size:.92rem; margin-top:4px; }
+    .skill-group { margin:1.2em 0; }
+    .skill-group h3 { margin-bottom:.4em; }
+    .skill-list { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+    .skill-item { border:1px solid var(--border); border-radius:8px; padding:12px 14px; }
+    .skill-item .name { font-weight:700; color:var(--accent); font-size:.95rem; }
+    .skill-item .desc { color:var(--muted); font-size:.88rem; margin-top:3px; line-height:1.4; }
+    .demo-link { display:inline-block; margin:.5em 0; padding:10px 20px; background:var(--accent); color:#fff; border-radius:8px; text-decoration:none; font-weight:600; font-size:.95rem; }
+    .demo-link:hover { opacity:.9; }
+    .pipeline-svg { width:100%; max-width:860px; margin:1.2em auto; display:block; }
+    hr { border:0; border-top:1px solid var(--border); margin:2em 0; }
+    @media (max-width:640px) {
+      main { padding:28px 18px 56px; }
+      .site-header { padding:14px 18px; }
+      .site-header nav { gap:12px; font-size:.85rem; }
+      .site-header nav a:nth-child(2),.site-header nav a:nth-child(3) { display:none; }
+      .summary-grid { grid-template-columns:1fr; }
+      .skill-list { grid-template-columns:1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <a href="https://www.cairninstitute.com/" class="logo-group">
+      <img src="cairn-logo.jpg" alt="CAIRN Institute" />
+      <span>CAIRN Institute</span>
+    </a>
+    <nav>
+      <a href="https://www.cairninstitute.com/">Home</a>
+      <a href="https://www.cairninstitute.com/about">About</a>
+      <a href="https://www.cairninstitute.com/projects">Projects</a>
+      <a href="mailto:info@cairninstitute.com">Contact</a>
+    </nav>
+  </header>
+  <hr class="header-rule" />
+  <main>
+    <h1>Darwin&rsquo;s New Capabilities: Systems Biology, Network Control, and Bench Verification</h1>
+    <p class="meta">November 2026 &middot; Author: CAIRN Institute</p>
+    <p class="tags">Darwin &middot; Gene Regulatory Networks &middot; GWAS &middot; CloneLab &middot; Systems Biology</p>
+
+    <p>Darwin has grown from a regulatory network browser into a systems biology workbench. Sixteen new skills &mdash; shipped in October and November 2026 &mdash; bring three major capabilities that didn&rsquo;t exist before: <strong>systems-level network reasoning</strong>, <strong>allele-resolution variant analysis</strong>, and a complete <strong>molecular cloning verification pipeline</strong> that follows your work from computation to the bench.</p>
+
+    <div class="summary-grid">
+      <div class="summary-card"><div class="num">16</div><div class="label">New skills</div></div>
+      <div class="summary-card"><div class="num">3</div><div class="label">Capability clusters</div></div>
+      <div class="summary-card"><div class="num">116</div><div class="label">Total skills in Darwin</div></div>
+    </div>
+
+    <h2>1. Systems Biology &amp; Network Control</h2>
+    <p>Seven new skills move Darwin from &ldquo;what genes are connected?&rdquo; to &ldquo;what does the network <em>do</em>?&rdquo; &mdash; the kind of reasoning that used to require dedicated modeling software and weeks of manual curation.</p>
+
+    <div class="skill-list">
+      <div class="skill-item">
+        <div class="name">GWAS-to-Mechanism</div>
+        <div class="desc">Start with a trait-associated gene and get the full regulatory story: upstream regulators whose variation could drive the trait, downstream targets, and signed edges where known.</div>
+      </div>
+      <div class="skill-item">
+        <div class="name">Network Dynamics</div>
+        <div class="desc">Boolean attractor simulation on signed regulatory circuits. Will a module settle into a stable state or oscillate? What happens after a knockout?</div>
+      </div>
+      <div class="skill-item">
+        <div class="name">Network Control</div>
+        <div class="desc">Find the minimal set of TFs to perturb to steer a whole gene program. Greedy driver-set analysis with signed perturbation recommendations.</div>
+      </div>
+      <div class="skill-item">
+        <div class="name">Feedback Control</div>
+        <div class="desc">Discover oscillators, toggle switches, repressilators, and control loops. Maps complete feedback-capable backbones and controller genes.</div>
+      </div>
+      <div class="skill-item">
+        <div class="name">Differential Network</div>
+        <div class="desc">Compare regulatory wiring between two tissues or conditions. Which edges are active in root cortex but silent in epidermis?</div>
+      </div>
+      <div class="skill-item">
+        <div class="name">Allele Affinity</div>
+        <div class="desc">Quantitative, allele-specific TF binding changes. Not just &ldquo;does this SNP overlap a motif?&rdquo; but &ldquo;how much does it weaken binding, and what happens to expression?&rdquo;</div>
+      </div>
+      <div class="skill-item">
+        <div class="name">Biosafety Screen</div>
+        <div class="desc">Cross-species dsRNA off-target safety check. Tests an RNAi construct against every transcriptome in the atlas, reports drift risk to non-target organisms.</div>
+      </div>
+    </div>
+
+    <h3>Live Demo: GWAS-to-Mechanism with TCF7L2</h3>
+    <p>TCF7L2 is the strongest known genetic risk factor for type 2 diabetes &mdash; associated with over 400 GWAS traits including fasting glucose, insulin resistance, BMI, and cholesterol. But a GWAS hit alone doesn&rsquo;t explain <em>why</em>.</p>
+    <p>We asked Darwin&rsquo;s GWAS-to-Mechanism skill to trace the regulatory wiring. The result: TCF7L2 is regulated by beta-cell master regulators PDX1, FOXA2, and HNF4A. It drives the Wnt signaling cascade (AXIN2, DKK1, LEF1), cell proliferation (CCND1, MYC), and vascular function (VEGFA, EDN1) &mdash; all backed by 2,343 evidence records from 8 independent databases. The regulatory architecture explains how a single TF variant can influence diabetes, cardiovascular disease, and cancer risk simultaneously.</p>
+
+    <a href="gwas-demo.html" class="demo-link">Explore the TCF7L2 GWAS-to-Mechanism Demo &rarr;</a>
+
+    <div class="callout">
+      <strong>Key insight:</strong> GWAS tells you <em>which</em> gene matters. Darwin tells you <em>why</em> &mdash; the upstream regulators whose variation could drive the trait, the downstream program the gene controls, and the evidence connecting them.
+    </div>
+
+    <hr />
+
+    <h2>2. CloneLab: Molecular Cloning Verification</h2>
+    <p>CloneLab is a suite of eight skills that form a complete, deterministic molecular cloning verification pipeline. It bridges the gap between computational target selection and benchwork &mdash; every calculation is reproducible, every prediction is traceable to its assumptions, and every result comes with explicit verification boundaries.</p>
+
+    <figure>
+      <svg viewBox="0 0 860 120" class="pipeline-svg" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif">
+        <defs>
+          <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#0f766e"/></marker>
+        </defs>
+        <!-- Pipeline steps -->
+        <rect x="10" y="35" width="90" height="50" rx="8" fill="#f0fdfa" stroke="#0f766e" stroke-width="1.5"/>
+        <text x="55" y="56" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f766e">Sequence</text>
+        <text x="55" y="72" text-anchor="middle" font-size="8.5" fill="#4b5563">Parse &amp; auth</text>
+
+        <path d="M104 60H120" stroke="#0f766e" marker-end="url(#arr)" fill="none" stroke-width="1.2"/>
+
+        <rect x="124" y="35" width="90" height="50" rx="8" fill="#f0fdfa" stroke="#0f766e" stroke-width="1.5"/>
+        <text x="169" y="56" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f766e">Construct</text>
+        <text x="169" y="72" text-anchor="middle" font-size="8.5" fill="#4b5563">Hypotheses</text>
+
+        <path d="M218 60H234" stroke="#0f766e" marker-end="url(#arr)" fill="none" stroke-width="1.2"/>
+
+        <rect x="238" y="35" width="90" height="50" rx="8" fill="#f0fdfa" stroke="#0f766e" stroke-width="1.5"/>
+        <text x="283" y="56" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f766e">Restriction</text>
+        <text x="283" y="72" text-anchor="middle" font-size="8.5" fill="#4b5563">Cut sites</text>
+
+        <path d="M332 60H348" stroke="#0f766e" marker-end="url(#arr)" fill="none" stroke-width="1.2"/>
+
+        <rect x="352" y="35" width="90" height="50" rx="8" fill="#f0fdfa" stroke="#0f766e" stroke-width="1.5"/>
+        <text x="397" y="56" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f766e">Diagnostic</text>
+        <text x="397" y="72" text-anchor="middle" font-size="8.5" fill="#4b5563">Rank enzymes</text>
+
+        <path d="M446 60H462" stroke="#0f766e" marker-end="url(#arr)" fill="none" stroke-width="1.2"/>
+
+        <rect x="466" y="35" width="90" height="50" rx="8" fill="#f0fdfa" stroke="#0f766e" stroke-width="1.5"/>
+        <text x="511" y="56" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f766e">Gel</text>
+        <text x="511" y="72" text-anchor="middle" font-size="8.5" fill="#4b5563">Simulate</text>
+
+        <path d="M560 60H576" stroke="#0f766e" marker-end="url(#arr)" fill="none" stroke-width="1.2"/>
+
+        <rect x="580" y="35" width="90" height="50" rx="8" fill="#f0fdfa" stroke="#0f766e" stroke-width="1.5"/>
+        <text x="625" y="56" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f766e">Interpret</text>
+        <text x="625" y="72" text-anchor="middle" font-size="8.5" fill="#4b5563">Match bands</text>
+
+        <path d="M674 60H690" stroke="#0f766e" marker-end="url(#arr)" fill="none" stroke-width="1.2"/>
+
+        <rect x="694" y="35" width="90" height="50" rx="8" fill="#f0fdfa" stroke="#0f766e" stroke-width="1.5"/>
+        <text x="739" y="56" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f766e">Report</text>
+        <text x="739" y="72" text-anchor="middle" font-size="8.5" fill="#4b5563">Provenance</text>
+
+        <!-- Workflow arc -->
+        <path d="M55 32Q55 10 397 10Q739 10 739 32" stroke="#0f766e" stroke-width="1.5" fill="none" stroke-dasharray="4 3"/>
+        <text x="397" y="8" text-anchor="middle" font-size="9.5" font-weight="600" fill="#0f766e">WORKFLOW (end-to-end)</text>
+      </svg>
+      <figcaption>The CloneLab pipeline: eight deterministic skills that take a cloning project from sequence to verified construct.</figcaption>
+    </figure>
+
+    <p>The pipeline starts by authenticating your DNA sequences (vector and insert), then generates all plausible molecular hypotheses: correct-orientation insert, reverse insert, empty vector, and tandem insert. It calculates restriction sites, ranks enzyme combinations by <strong>information gain</strong> (which digest best distinguishes the hypotheses), simulates gel electrophoresis with a calibrated migration model, and finally compares your measured gel bands against predictions to narrow down which hypothesis your construct actually matches.</p>
+
+    <h3>What makes this different</h3>
+    <ul>
+      <li><strong>Deterministic, not stochastic.</strong> Every fragment size is exact. Every gel band position is calculated from a calibrated log-piecewise migration model anchored to a real NEB ladder reference image &mdash; not a random simulation.</li>
+      <li><strong>Hypothesis-first.</strong> Instead of asking &ldquo;did my cloning work?&rdquo; it asks &ldquo;which of these four molecular outcomes does my gel match?&rdquo; &mdash; and tells you when the digest you ran can&rsquo;t distinguish between two outcomes.</li>
+      <li><strong>Full provenance.</strong> Every output includes SHA-256 hashes of input sequences, the calibration source, model boundaries, and verification scope. Nothing is opaque.</li>
+    </ul>
+
+    <a href="clonelab-demo.html" class="demo-link">Explore the CloneLab Demo &rarr;</a>
+
+    <div class="callout">
+      <strong>From computation to bench:</strong> Darwin identifies a regulatory target through network analysis. CloneLab verifies that your construct is correct before you run the experiment. The two layers work together &mdash; one finds the biology, the other validates the molecular tool.
+    </div>
+
+    <hr />
+
+    <h2>3. Structural Binding Prediction</h2>
+    <p>The newest addition uses NVIDIA&rsquo;s Boltz-2 NIM API to predict whether a TF protein can physically bind a target gene&rsquo;s promoter DNA. For each candidate regulatory edge, it predicts a TF-DNA complex structure and scores binding plausibility.</p>
+    <p>This is explicitly labeled as <strong>predicted, uncalibrated</strong> &mdash; initial calibration found no significant separation between known and random pairs at current resolution. The scores are descriptive context, not validation. We include it because honest labeling of evidence tiers is a core principle: curated, inferred, and predicted data are always distinct in Darwin.</p>
+
+    <hr />
+
+    <h2>The Full Skill Inventory</h2>
+    <p>With these additions, Darwin now has <strong>116 skills</strong> organized across seven categories:</p>
+
+    <table>
+      <thead>
+        <tr><th>Category</th><th>Skills</th><th>Examples</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Orientation &amp; search</td>
+          <td>12</td>
+          <td>Gene lookup, species stats, evidence provenance, data readiness</td>
+        </tr>
+        <tr>
+          <td>Network structure &amp; graph</td>
+          <td>18</td>
+          <td>Regulators, targets, feedback loops, hub analysis, shortest paths</td>
+        </tr>
+        <tr>
+          <td>Expression &amp; differential</td>
+          <td>14</td>
+          <td>Tissue coexpression, differential network, cell-type regulons</td>
+        </tr>
+        <tr>
+          <td>Cross-species &amp; conservation</td>
+          <td>10</td>
+          <td>Orthology transfer, conservation scoring, cross-species comparison</td>
+        </tr>
+        <tr>
+          <td>Perturbation &amp; intervention</td>
+          <td>16</td>
+          <td>Cascade prediction, combinatorial perturbation, dsRNA design, CRISPR comparison</td>
+        </tr>
+        <tr>
+          <td>Systems biology &amp; control</td>
+          <td>7</td>
+          <td><strong>GWAS-to-mechanism, dynamics, network control, feedback control, allele affinity, biosafety, differential network</strong></td>
+        </tr>
+        <tr>
+          <td>Candidate ranking &amp; synthesis</td>
+          <td>12</td>
+          <td>Evidence triangulation, literature grounding, hypothesis comparison</td>
+        </tr>
+        <tr>
+          <td>CloneLab</td>
+          <td>8</td>
+          <td><strong>Sequence, construct, restriction, diagnostic, gel, interpret, workflow, report</strong></td>
+        </tr>
+        <tr>
+          <td>Structural prediction</td>
+          <td>1</td>
+          <td><strong>Boltz-2 TF-DNA binding prediction</strong></td>
+        </tr>
+        <tr>
+          <td>Planning &amp; collaboration</td>
+          <td>18</td>
+          <td>Experiment planning, intervention ranking, collaborator handoff</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <p><strong>New skills in this release are bolded.</strong> Every skill operates on the same underlying atlas: 142,253 genes, 4.2 million regulatory interactions, and 7 million evidence records across 8 species (Arabidopsis, human, mouse, rice, tomato, potato, pepper, and petunia).</p>
+
+    <hr />
+
+    <h2>What&rsquo;s Next</h2>
+    <p>The systems biology skills and CloneLab pipeline are live now. Coming next:</p>
+    <ul>
+      <li><strong>Dahlia genome integration</strong> &mdash; real Dahlia genome, RNA-seq, and 400 GWAS cultivars from the Alex/Zach lab</li>
+      <li><strong>Boltz-2 calibration refinement</strong> &mdash; improving structural binding prediction with better training pairs</li>
+      <li><strong>Sign inference improvements</strong> &mdash; expanding the fraction of edges with known regulatory direction</li>
+    </ul>
+
+    <div class="callout">
+      <strong>Try it:</strong> Darwin is available at <a href="https://www.cairninstitute.com/projects" style="color:var(--accent)">cairninstitute.com/projects</a>. Every claim in this post is backed by data you can query yourself.
+    </div>
+
+    <div class="footer">
+      <p>&copy; 2026 CAIRN Institute. Darwin is source-available software. All rights reserved.</p>
+    </div>
+  </main>
+</body>
+</html>

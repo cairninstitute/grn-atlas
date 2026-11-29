@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CloneLab: Molecular Cloning Verification Suite — Darwin</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#0f172a;color:#e2e8f0;font-family:'Segoe UI',system-ui,-apple-system,sans-serif;overflow-x:hidden}
+.header{text-align:center;padding:32px 24px 16px}
+.header h1{font-size:28px;font-weight:700;color:#5eead4;letter-spacing:-0.5px}
+.header .subtitle{font-size:14px;color:#94a3b8;margin-top:6px}
+/* Pipeline */
+.pipeline-wrap{padding:8px 24px 16px;display:flex;justify-content:center}
+.pipeline{position:relative;display:flex;align-items:center;gap:0;padding:28px 0 8px}
+.pipe-step{display:flex;align-items:center;flex-direction:column;width:90px;position:relative;z-index:1}
+.pipe-dot{width:36px;height:36px;border-radius:50%;background:#1e293b;border:2px solid #334155;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#5eead4;transition:border-color .2s}
+.pipe-dot.active{border-color:#5eead4;box-shadow:0 0 10px rgba(94,234,212,.3)}
+.pipe-label{font-size:10px;color:#94a3b8;margin-top:4px;text-align:center}
+.pipe-arrow{color:#475569;font-size:16px;margin:0 -8px;z-index:0;align-self:center;margin-bottom:16px}
+.workflow-arc{position:absolute;top:0;left:40px;right:40px;height:22px;border:2px solid #5eead4;border-bottom:none;border-radius:40px 40px 0 0;opacity:.35}
+.workflow-arc-label{position:absolute;top:-2px;left:50%;transform:translateX(-50%);font-size:9px;color:#5eead4;background:#0f172a;padding:0 8px;white-space:nowrap}
+/* Main grid */
+.main{display:grid;grid-template-columns:260px 1fr 280px;gap:16px;padding:0 24px 16px;max-width:1200px;margin:0 auto}
+@media(max-width:900px){.main{grid-template-columns:1fr;max-width:500px}}
+/* Panels */
+.panel{background:rgba(30,41,59,.95);border:1px solid #334155;border-radius:10px;padding:16px}
+.panel-title{font-size:13px;font-weight:700;color:#5eead4;text-transform:uppercase;letter-spacing:1px;margin-bottom:12px}
+/* Hypothesis cards */
+.hyp-card{border:1px solid #334155;border-radius:8px;padding:10px;margin-bottom:10px;cursor:pointer;transition:all .2s}
+.hyp-card:hover,.hyp-card.selected{border-color:var(--hc);box-shadow:0 0 12px color-mix(in srgb,var(--hc) 30%,transparent)}
+.hyp-card .hname{font-size:13px;font-weight:600;color:var(--hc)}
+.hyp-card .hdesc{font-size:11px;color:#94a3b8;margin:2px 0 6px}
+.hyp-card .hsize{font-size:11px;color:#cbd5e1}
+.construct-map{height:18px;margin-top:6px;border-radius:3px;overflow:hidden;position:relative;background:#334155}
+.construct-map .vec{position:absolute;top:0;height:100%;background:#475569}
+.construct-map .ins{position:absolute;top:0;height:100%;display:flex;align-items:center;justify-content:center;font-size:8px;font-weight:700;color:#0f172a}
+.construct-map .arrow{font-size:10px}
+/* Gel */
+.gel-container{display:flex;flex-direction:column;align-items:center}
+.gel-title{font-size:13px;font-weight:700;color:#5eead4;text-transform:uppercase;letter-spacing:1px;margin-bottom:8px}
+.gel-subtitle{font-size:11px;color:#94a3b8;margin-bottom:10px}
+canvas#gel{border-radius:6px;cursor:crosshair;max-width:100%}
+.gel-hint{font-size:10px;color:#64748b;margin-top:6px;text-align:center}
+/* Diagnostic */
+.insight{font-size:12px;color:#cbd5e1;margin-bottom:8px;padding-left:12px;border-left:2px solid #334155}
+.insight.warn{border-left-color:#f59e0b;color:#fbbf24}
+.insight.ok{border-left-color:#4ade80}
+.info-gain-bar{margin-top:16px}
+.info-gain-bar .ig-label{font-size:11px;color:#94a3b8;margin-bottom:4px}
+.ig-track{height:20px;background:#1e293b;border-radius:4px;overflow:hidden;position:relative}
+.ig-fill{height:100%;border-radius:4px;transition:width .6s ease}
+.ig-text{position:absolute;right:6px;top:2px;font-size:11px;color:#e2e8f0;font-weight:600}
+.ig-chart{margin-top:16px}
+.ig-chart .bar-row{display:flex;align-items:center;margin-bottom:6px}
+.ig-chart .bar-label{width:80px;font-size:11px;color:#94a3b8;text-align:right;padding-right:8px}
+.ig-chart .bar-track{flex:1;height:14px;background:#1e293b;border-radius:3px;overflow:hidden}
+.ig-chart .bar-fill{height:100%;border-radius:3px}
+.ig-chart .bar-val{width:50px;font-size:10px;color:#cbd5e1;padding-left:6px}
+/* Provenance */
+.provenance{text-align:center;padding:8px 24px 8px;font-size:10px;color:#475569;line-height:1.6}
+/* Footer */
+.footer{text-align:center;padding:12px 24px 24px;font-size:12px;color:#64748b;border-top:1px solid #1e293b;margin-top:8px}
+.footer span{color:#5eead4}
+/* Tooltip */
+.gel-tooltip{position:fixed;background:#1e293b;border:1px solid #5eead4;border-radius:6px;padding:6px 10px;font-size:11px;color:#e2e8f0;pointer-events:none;z-index:99;display:none;white-space:nowrap}
+</style>
+</head>
+<body>
+<div class="header">
+  <h1>CloneLab: From Construct to Verification</h1>
+  <p class="subtitle">Deterministic molecular cloning analysis — no guessing, full provenance</p>
+</div>
+
+<div class="pipeline-wrap">
+  <div class="pipeline" id="pipeline">
+    <div class="workflow-arc"><span class="workflow-arc-label">Workflow (end-to-end)</span></div>
+  </div>
+</div>
+
+<div class="main">
+  <!-- Hypothesis Panel -->
+  <div class="panel" id="hyp-panel">
+    <div class="panel-title">Hypotheses</div>
+    <div id="hyp-cards"></div>
+  </div>
+
+  <!-- Gel Panel -->
+  <div class="panel gel-container">
+    <div class="gel-title">Simulated Gel Electrophoresis</div>
+    <div class="gel-subtitle">EcoRI digest &middot; 1.0% agarose TBE &middot; EtBr stain</div>
+    <canvas id="gel" width="400" height="440"></canvas>
+    <div class="gel-hint">Hover bands for sizes &middot; Click to toggle labels &middot; Click hypothesis cards to highlight lanes</div>
+  </div>
+
+  <!-- Diagnostic Panel -->
+  <div class="panel">
+    <div class="panel-title">Diagnostic Insight</div>
+    <div class="insight ok">EcoRI alone distinguishes 3 of 4 hypotheses</div>
+    <div class="insight warn">Intended and Reverse produce identical 735 bp bands</div>
+    <div class="insight">Need orientation-sensitive assay (colony PCR or sequencing) to resolve</div>
+    <div class="info-gain-bar">
+      <div class="ig-label">Information gain: EcoRI single digest</div>
+      <div class="ig-track">
+        <div class="ig-fill" style="width:75%;background:linear-gradient(90deg,#5eead4,#2dd4bf)"></div>
+        <div class="ig-text">1.5 / 2.0 bits</div>
+      </div>
+    </div>
+    <div class="ig-chart">
+      <div class="panel-title" style="margin-top:18px;margin-bottom:8px;font-size:11px">Enzyme Scores</div>
+      <div class="bar-row"><div class="bar-label">EcoRI</div><div class="bar-track"><div class="bar-fill" style="width:72%;background:#5eead4"></div></div><div class="bar-val">0.72</div></div>
+      <div class="bar-row"><div class="bar-label">HindIII</div><div class="bar-track"><div class="bar-fill" style="width:48%;background:#94a3b8"></div></div><div class="bar-val">0.48</div></div>
+      <div class="bar-row"><div class="bar-label">EcoRI+HindIII</div><div class="bar-track"><div class="bar-fill" style="width:91%;background:#4ade80"></div></div><div class="bar-val">0.91</div></div>
+    </div>
+    <div style="margin-top:18px;padding:10px;background:#1e293b;border-radius:6px">
+      <div style="font-size:11px;color:#94a3b8;margin-bottom:4px">Resolution matrix</div>
+      <div style="font-size:11px;color:#cbd5e1;line-height:1.6">
+        Intended vs Reverse: <span style="color:#f59e0b">unresolved</span><br>
+        Intended vs Empty: <span style="color:#4ade80">resolved</span> (735 vs 558 bp)<br>
+        Intended vs Tandem: <span style="color:#4ade80">resolved</span> (735 vs 912 bp)<br>
+        Empty vs Tandem: <span style="color:#4ade80">resolved</span> (558 vs 912 bp)
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="provenance">
+  Gel calibrated to NEB N0550 1 kb Plus reference image &middot; 1.0% TBE agarose &middot; Deterministic — no stochastic simulation
+</div>
+<div class="footer">
+  <span>Darwin</span> &middot; Gene Regulatory Network Atlas &middot; CAIRN Institute
+</div>
+<div class="gel-tooltip" id="tooltip"></div>
+
+<script>
+(function(){
+/* Data */
+var HYPS=[
+  {id:'intended',name:'Intended',desc:'Correct orientation, forward insert',bp:735,color:'#4ade80',insStart:.44,insW:.24,arrow:'→'},
+  {id:'reverse',name:'Reverse',desc:'Insert flipped 180°',bp:735,color:'#f59e0b',insStart:.44,insW:.24,arrow:'←'},
+  {id:'empty',name:'Empty Vector',desc:'No insert ligated',bp:558,color:'#64748b',insStart:0,insW:0,arrow:''},
+  {id:'tandem',name:'Tandem Insert',desc:'Double insert in vector',bp:912,color:'#a78bfa',insStart:.35,insW:.39,arrow:'⇉'}
+];
+var LADDER=[10000,8000,6000,5000,4000,3000,2000,1500,1000,500];
+var STEPS=['Sequence','Construct','Restriction','Diagnostic','Gel','Interpret','Report','Report'];
+var STEP_LABELS=['Sequence','Construct','Restriction','Diagnostic','Gel','Interpret','Report'];
+
+/* Pipeline */
+var pipe=document.getElementById('pipeline');
+STEP_LABELS.forEach(function(s,i){
+  if(i>0){var ar=document.createElement('span');ar.className='pipe-arrow';ar.textContent='→';pipe.appendChild(ar)}
+  var d=document.createElement('div');d.className='pipe-step';
+  var dot=document.createElement('div');dot.className='pipe-dot';dot.textContent=i+1;
+  var lb=document.createElement('div');lb.className='pipe-label';lb.textContent=s;
+  d.appendChild(dot);d.appendChild(lb);pipe.appendChild(d);
+});
+
+/* Hypothesis cards */
+var selectedHyp=null;
+var cardsEl=document.getElementById('hyp-cards');
+HYPS.forEach(function(h){
+  var c=document.createElement('div');
+  c.className='hyp-card';c.style.setProperty('--hc',h.color);c.dataset.id=h.id;
+  c.innerHTML='<div class="hname">'+h.name+'</div><div class="hdesc">'+h.desc+'</div><div class="hsize">EcoRI linearized: '+h.bp+' bp</div>';
+  /* construct map */
+  var map=document.createElement('div');map.className='construct-map';
+  if(h.insW>0){
+    var totalW=h.bp;
+    var vecEl=document.createElement('div');vecEl.className='vec';vecEl.style.left='0';vecEl.style.width='100%';
+    var insEl=document.createElement('div');insEl.className='ins';insEl.style.left=(h.insStart*100)+'%';insEl.style.width=(h.insW*100)+'%';insEl.style.background=h.color;
+    insEl.innerHTML='<span class="arrow">'+h.arrow+'</span>';
+    map.appendChild(vecEl);map.appendChild(insEl);
+  } else {
+    var vecEl=document.createElement('div');vecEl.className='vec';vecEl.style.left='0';vecEl.style.width='100%';
+    map.appendChild(vecEl);
+  }
+  c.appendChild(map);
+  c.addEventListener('click',function(){
+    if(selectedHyp===h.id){selectedHyp=null}else{selectedHyp=h.id}
+    document.querySelectorAll('.hyp-card').forEach(function(el){el.classList.toggle('selected',el.dataset.id===selectedHyp)});
+    drawGel();
+  });
+  cardsEl.appendChild(c);
+});
+
+/* Gel drawing */
+var canvas=document.getElementById('gel');
+var ctx=canvas.getContext('2d');
+var W=canvas.width,H=canvas.height;
+var gelTop=50,gelBot=H-30;
+var laneCount=6; /* ladder + 4 hyps + empty spacing absorbed */
+var laneW=W/laneCount;
+var showLabels=false;
+
+function bpToY(bp){
+  /* log-piecewise migration: linear in log(bp) between gelTop and gelBot */
+  var logMax=Math.log(12000),logMin=Math.log(300);
+  var t=(Math.log(bp)-logMin)/(logMax-logMin);
+  t=Math.max(0,Math.min(1,t));
+  return gelBot-(gelBot-gelTop)*t;
+}
+
+/* band data for hit testing */
+var bandRects=[];
+
+function drawBand(x,w,bp,color,alpha,label){
+  var y=bpToY(bp);
+  var bw=w*0.6;
+  var bx=x+(w-bw)/2;
+  var bh=6;
+  /* glow */
+  ctx.save();
+  ctx.shadowColor=color;ctx.shadowBlur=12;
+  ctx.globalAlpha=alpha*0.5;
+  ctx.fillStyle=color;
+  ctx.fillRect(bx-2,y-bh/2-2,bw+4,bh+4);
+  ctx.restore();
+  /* bright center */
+  ctx.save();
+  ctx.globalAlpha=alpha;
+  ctx.fillStyle=color;
+  ctx.fillRect(bx,y-bh/2,bw,bh);
+  /* brighter core */
+  ctx.globalAlpha=alpha*0.7;
+  ctx.fillStyle='#ffffff';
+  ctx.fillRect(bx+bw*0.15,y-1,bw*0.7,2);
+  ctx.restore();
+  bandRects.push({x:bx,y:y-bh/2,w:bw,h:bh,bp:bp,label:label});
+  if(showLabels && label){
+    ctx.save();ctx.font='9px sans-serif';ctx.fillStyle='#94a3b8';ctx.globalAlpha=0.9;
+    ctx.fillText(label,bx+bw+3,y+3);ctx.restore();
+  }
+}
+
+function drawGel(){
+  bandRects=[];
+  ctx.clearRect(0,0,W,H);
+  /* gel background */
+  ctx.fillStyle='#1a1a2e';ctx.fillRect(0,0,W,H);
+  /* subtle gradient for realism */
+  var grd=ctx.createLinearGradient(0,0,0,H);
+  grd.addColorStop(0,'rgba(10,10,30,0.3)');grd.addColorStop(1,'rgba(30,30,60,0.15)');
+  ctx.fillStyle=grd;ctx.fillRect(0,0,W,H);
+  /* wells */
+  ctx.fillStyle='#0d1117';
+  for(var i=0;i<5;i++){
+    var lx=laneW*(i+0.5);
+    ctx.fillRect(lx-15,gelTop-14,30,10);
+  }
+  /* lane labels */
+  ctx.font='bold 10px sans-serif';ctx.textAlign='center';
+  var laneLabels=['Ladder','Intended','Reverse','Empty','Tandem'];
+  var laneColors=['#94a3b8','#4ade80','#f59e0b','#64748b','#a78bfa'];
+  for(var i=0;i<5;i++){
+    ctx.fillStyle=laneColors[i];
+    ctx.fillText(laneLabels[i],laneW*(i+0.5),gelTop-18);
+  }
+  /* dim non-selected lanes */
+  var lanes=[null,HYPS[0],HYPS[1],HYPS[2],HYPS[3]];
+
+  /* ladder */
+  var ladderAlpha=(selectedHyp===null)?1:0.4;
+  LADDER.forEach(function(bp){
+    var sizeStr;
+    if(bp>=1000) sizeStr=(bp/1000)+'kb'; else sizeStr=bp+'bp';
+    drawBand(0,laneW,bp,'#90EE90',ladderAlpha*0.7,sizeStr);
+    /* label on left */
+    if(showLabels || true){
+      ctx.save();ctx.font='8px sans-serif';ctx.fillStyle='#64748b';ctx.globalAlpha=ladderAlpha*0.8;
+      ctx.textAlign='right';
+      ctx.fillText(sizeStr,laneW*0.5-laneW*0.3-6,bpToY(bp)+3);
+      ctx.restore();
+    }
+  });
+
+  /* sample lanes */
+  for(var i=0;i<4;i++){
+    var h=HYPS[i];
+    var alpha=(selectedHyp===null||selectedHyp===h.id)?1:0.2;
+    drawBand(laneW*(i+1),laneW,h.bp,'#90EE90',alpha,h.bp+'bp');
+  }
+
+  /* highlight selected lane */
+  if(selectedHyp!==null){
+    var idx=HYPS.findIndex(function(h){return h.id===selectedHyp});
+    if(idx>=0){
+      ctx.save();
+      ctx.strokeStyle=HYPS[idx].color;ctx.globalAlpha=0.15;ctx.lineWidth=laneW-8;
+      ctx.beginPath();ctx.moveTo(laneW*(idx+1.5),gelTop);ctx.lineTo(laneW*(idx+1.5),gelBot);ctx.stroke();
+      ctx.restore();
+    }
+  }
+
+  /* size axis ticks on right edge */
+  ctx.save();ctx.font='8px sans-serif';ctx.fillStyle='#334155';ctx.textAlign='left';
+  [500,1000,2000,5000,10000].forEach(function(bp){
+    var y=bpToY(bp);
+    ctx.beginPath();ctx.strokeStyle='#1e293b';ctx.setLineDash([2,4]);ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();
+  });
+  ctx.setLineDash([]);
+  ctx.restore();
+}
+
+drawGel();
+
+/* Tooltip */
+var tooltip=document.getElementById('tooltip');
+canvas.addEventListener('mousemove',function(e){
+  var rect=canvas.getBoundingClientRect();
+  var sx=canvas.width/rect.width, sy=canvas.height/rect.height;
+  var mx=(e.clientX-rect.left)*sx, my=(e.clientY-rect.top)*sy;
+  var hit=null;
+  for(var i=bandRects.length-1;i>=0;i--){
+    var b=bandRects[i];
+    if(mx>=b.x-4 && mx<=b.x+b.w+4 && my>=b.y-8 && my<=b.y+b.h+8){hit=b;break}
+  }
+  if(hit){
+    tooltip.style.display='block';
+    tooltip.style.left=(e.clientX+12)+'px';
+    tooltip.style.top=(e.clientY-24)+'px';
+    var migY=bpToY(hit.bp);
+    tooltip.innerHTML='<b>'+hit.bp+' bp</b><br>Migration: '+(migY-gelTop).toFixed(0)+' px from well';
+  } else {
+    tooltip.style.display='none';
+  }
+});
+canvas.addEventListener('mouseleave',function(){tooltip.style.display='none'});
+
+/* Click to toggle labels */
+canvas.addEventListener('click',function(){
+  showLabels=!showLabels;drawGel();
+});
+
+/* Animate pipeline dots on load */
+var dots=document.querySelectorAll('.pipe-dot');
+dots.forEach(function(d,i){
+  setTimeout(function(){d.classList.add('active')},i*150);
+});
+})();
+</script>
+</body>
+</html>
