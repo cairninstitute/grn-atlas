@@ -3,6 +3,12 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import FeedbackControlView from './FeedbackControlView';
 import { analysisAPI } from '../services/apiService';
 
+const deployment = vi.hoisted(() => ({ isStatic: false }));
+
+vi.mock('../services/staticFallback', async (importOriginal) => ({
+  ...await importOriginal(),
+  get IS_STATIC_DEPLOYMENT() { return deployment.isStatic; },
+}));
 
 vi.mock('../services/apiService', () => ({
   analysisAPI: { feedbackControl: vi.fn(), feedbackBackbone: vi.fn(), feedbackCycles: vi.fn(), feedbackCandidateImpacts: vi.fn() },
@@ -96,7 +102,7 @@ const payload = {
       controllers: [{ id: 'A', symbol: 'CCA1' }],
     },
     circuits: [{
-      circuit_id: 'circuit-1', family: 'repressilator', polarity: 'negative',
+      circuit_id: 'circuit-1', family: 'repressilator', polarity: 'negative', length: 3,
       confidence_label: 'high', score: 0.93,
       behavior_hypothesis: 'oscillation candidate if delays and kinetics support it',
       genes: [
@@ -113,6 +119,7 @@ const payload = {
 
 describe('FeedbackControlView', () => {
   afterEach(() => {
+    deployment.isStatic = false;
     vi.unstubAllGlobals();
     vi.clearAllMocks();
   });
@@ -135,7 +142,7 @@ describe('FeedbackControlView', () => {
     expect(screen.getByText('Analyze supported evidence')).toBeInTheDocument();
     expect(screen.getByText('Larger feedback loops created by augmented evidence')).toBeInTheDocument();
     expect(screen.getByText('Edges that close the larger loop')).toBeInTheDocument();
-    expect(screen.getByText('Complete cycle-capable backbone')).toBeInTheDocument();
+    expect(await screen.findByText('Complete cycle-capable backbone')).toBeInTheDocument();
     expect(screen.getByText(/bounded representative analysis/i)).toBeInTheDocument();
     expect(screen.getByText(/not demonstrated dynamics/i)).toBeInTheDocument();
     await waitFor(() => expect(screen.getAllByTestId('circuit-graph')).toHaveLength(4));
@@ -144,6 +151,29 @@ describe('FeedbackControlView', () => {
       minConfidence: 0.5, maxLoopLength: 6, includeCandidates: false,
       includeExploratory: false, candidateScope: 'all', includeMultilayer: false, probabilisticSamples: 0,
     });
+  });
+
+  it('shows counts without claiming to render a complete static backbone', async () => {
+    deployment.isStatic = true;
+    vi.stubGlobal('fetch', vi.fn(async (url) => {
+      if (url.endsWith('/static-data/feedback-control-arabidopsis.json')) {
+        return { ok: true, json: async () => payload };
+      }
+      return { ok: false };
+    }));
+
+    render(<FeedbackControlView />);
+
+    expect(await screen.findByRole('button', { name: 'Backbone summary' })).toBeInTheDocument();
+    expect(screen.getByText(/3 genes and 3 internal edges belong/)).toBeInTheDocument();
+    expect(screen.getByText(/published snapshot contains backbone counts/)).toBeInTheDocument();
+    expect(screen.queryByText('COMPLETE', { exact: true })).not.toBeInTheDocument();
+    expect(screen.queryByText('0 nodes / 0 edges')).not.toBeInTheDocument();
+    expect(analysisAPI.feedbackBackbone).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Cycle explorer' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Find cycles' }));
+    expect(screen.getByRole('button', { name: /Repressilator/ })).toBeInTheDocument();
   });
 
   it('offers a transfer-only hypothesis stress test', async () => {

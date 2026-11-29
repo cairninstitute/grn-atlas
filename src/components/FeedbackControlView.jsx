@@ -185,17 +185,7 @@ export default function FeedbackControlView({ initialSpecies = 'arabidopsis', on
   }), [selectedMacro]);
 
   useEffect(() => {
-    if (!result?.run_id || !selectedCore?.core_id || coreView !== 'backbone') return;
-    if (IS_STATIC_DEPLOYMENT) {
-      setBackbone({
-        nodes: selectedCore.backbone?.nodes || selectedCore.genes || [],
-        edges: selectedCore.backbone?.edges || selectedCore.edges || [],
-        complete: true,
-        edge_count: selectedCore.backbone?.cycle_capable_edges || selectedCore.edge_count || 0,
-      });
-      setBackboneLoading(false);
-      return;
-    }
+    if (IS_STATIC_DEPLOYMENT || !result?.run_id || !selectedCore?.core_id || coreView !== 'backbone') return;
     let cancelled = false;
     setBackboneLoading(true);
     analysisAPI.feedbackBackbone(result.run_id, selectedCore.core_id)
@@ -656,7 +646,7 @@ export default function FeedbackControlView({ initialSpecies = 'arabidopsis', on
 
                 <div className="feedback-layer-tabs">
                   <button className={coreView === 'backbone' ? 'active' : ''} onClick={() => setCoreView('backbone')}>
-                    Complete backbone
+                    {IS_STATIC_DEPLOYMENT ? 'Backbone summary' : 'Cycle-capable backbone'}
                   </button>
                   <button className={coreView === 'cover' ? 'active' : ''} onClick={() => {
                     setCoreView('cover');
@@ -673,12 +663,17 @@ export default function FeedbackControlView({ initialSpecies = 'arabidopsis', on
                   <div className="feedback-backbone-view">
                     <div className="feedback-backbone-caption">
                       <div>
-                        <strong>Complete cycle-capable backbone</strong>
-                        <span>All {number(selectedCore?.backbone?.cycle_capable_nodes)} genes and {number(selectedCore?.backbone?.cycle_capable_edges)} internal edges belong to at least one directed cycle.</span>
+                        <strong>{backbone?.complete ? 'Complete cycle-capable backbone' : 'Cycle-capable backbone'}</strong>
+                        <span>{number(selectedCore?.backbone?.cycle_capable_nodes)} genes and {number(selectedCore?.backbone?.cycle_capable_edges)} internal edges belong to at least one directed cycle.</span>
                       </div>
-                      <b>COMPLETE</b>
+                      {backbone && !backboneLoading && <b>{backbone.complete ? 'COMPLETE' : 'PARTIAL GRAPH'}</b>}
                     </div>
-                    {backboneLoading && <div className="feedback-notice">Loading complete backbone…</div>}
+                    {IS_STATIC_DEPLOYMENT && (
+                      <div className="feedback-boundary">
+                        The published snapshot contains backbone counts. Open Cycle explorer to see individual published circuits, or use the live Darwin backend to view the backbone graph.
+                      </div>
+                    )}
+                    {backboneLoading && <div className="feedback-notice">Loading backbone…</div>}
                     {backbone && !backboneLoading && (
                       <>
                         <SubgraphGraph nodes={backbone.nodes} edges={backbone.edges}

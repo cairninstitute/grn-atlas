@@ -89,6 +89,37 @@ async function getStaticExample(identifier) {
   ))?.[1] || null;
 }
 
+function filterStaticNeighborhood(neighborhood, filters) {
+  const focusId = neighborhood.gene.id;
+  const regulationTypes = new Set(filters.regulationType.map(type => type === 'unknown' ? 'regulation' : type));
+  const matches = (interaction) => interaction.confidence >= filters.minConfidence
+    && regulationTypes.has(interaction.regulation_type)
+    && (filters.includeInferred || !interaction.inferred);
+  const includeRegulators = filters.direction !== 'targets';
+  const includeTargets = filters.direction !== 'regulators';
+  const regulators = includeRegulators ? neighborhood.regulators.filter(matches) : [];
+  const targets = includeTargets ? neighborhood.targets.filter(matches) : [];
+  const edges = neighborhood.edges.filter(edge => matches(edge) && (
+    (includeRegulators && edge.target_id === focusId) || (includeTargets && edge.source_id === focusId)
+  ));
+  const nodeIds = new Set([focusId]);
+  for (const edge of edges) {
+    nodeIds.add(edge.source_id);
+    nodeIds.add(edge.target_id);
+  }
+  const nodes = neighborhood.nodes.filter(node => nodeIds.has(node.id));
+  return {
+    ...neighborhood, regulators, targets, nodes, edges,
+    stats: {
+      ...neighborhood.stats,
+      regulators: regulators.length,
+      targets: targets.length,
+      nodes: nodes.length,
+      edges: edges.length,
+    },
+  };
+}
+
 function getInitialRoute() {
   const params = new URLSearchParams(window.location.search);
   const requested = params.get('view');
@@ -121,7 +152,10 @@ function ExplorerInner() {
   });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
-  const [networkData, setNetworkData] = useState(null);
+  const [neighborhood, setNetworkData] = useState(null);
+  const networkData = useMemo(() => (
+    IS_STATIC_DEPLOYMENT && neighborhood ? filterStaticNeighborhood(neighborhood, filters) : neighborhood
+  ), [neighborhood, filters]);
   const [expandedNodes, setExpandedNodes] = useState(new Set());
   const cyInstanceRef = useRef(null);
   const [pathwaySource, setPathwaySource] = useState(null);
@@ -148,12 +182,6 @@ function ExplorerInner() {
   }, []);
 
   const loadNeighborhood = useCallback(async (geneId, activeFilters = filters) => {
-    if (IS_STATIC_DEPLOYMENT) {
-      const example = await getStaticExample(geneId);
-      if (!example) throw new Error('This static demonstration includes network data only for AN2, LHY, and TP53.');
-      setNetworkData(example.neighborhood);
-      return;
-    }
     const networkResponse = await fetch(`/api/v1/pathways/neighborhood/${geneId}`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -287,7 +315,7 @@ function ExplorerInner() {
   }, [dispatch, filters, loadNeighborhood, syncSpeciesContext]);
 
   useEffect(() => {
-    if (!selectedGene?.id) return;
+    if (IS_STATIC_DEPLOYMENT || !selectedGene?.id) return;
     loadNeighborhood(selectedGene.id, filters).catch((err) => setError(err.message));
   }, [filters, loadNeighborhood, selectedGene]);
 
@@ -530,6 +558,7 @@ function ExplorerInner() {
         <>
           <Sidebar
             filters={filters}
+            isStaticNetwork={IS_STATIC_DEPLOYMENT && subView === 'network'}
             onFilterChange={handleFilterChange}
             onGeneSearch={handleGeneSearch}
             loading={loading}

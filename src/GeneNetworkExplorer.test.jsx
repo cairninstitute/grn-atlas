@@ -2,9 +2,24 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import React from 'react';
 import GeneNetworkExplorer from './GeneNetworkExplorer';
+import staticExamples from '../public/static-data/example-neighborhoods.json';
+
+const deployment = vi.hoisted(() => ({ isStatic: false }));
+
+vi.mock('./services/staticFallback', async (importOriginal) => ({
+  ...await importOriginal(),
+  get IS_STATIC_DEPLOYMENT() { return deployment.isStatic; },
+}));
 
 vi.mock('./components/Sidebar', () => ({
-  default: () => <div>Sidebar</div>,
+  default: ({ filters, onFilterChange }) => (
+    <div>
+      Sidebar
+      <button onClick={() => onFilterChange({ ...filters, direction: 'targets' })}>Show targets</button>
+      <button onClick={() => onFilterChange({ ...filters, regulationType: ['unknown'], includeInferred: false })}>Show unsigned, non-inferred edges</button>
+      <button onClick={() => onFilterChange({ ...filters, minConfidence: 0.4 })}>Reset confidence</button>
+    </div>
+  ),
 }));
 
 vi.mock('./components/Toolbar', () => ({
@@ -16,7 +31,9 @@ vi.mock('./components/ViewTabs', () => ({
 }));
 
 vi.mock('./components/NetworkVisualization', () => ({
-  default: () => <div>NetworkVisualization</div>,
+  default: ({ data }) => data && (
+    <div data-testid="network-data">{JSON.stringify(data)}</div>
+  ),
 }));
 
 vi.mock('./components/GeneDetailPanel', () => ({
@@ -58,6 +75,7 @@ vi.mock('./components/FeedbackControlView', () => ({
 describe('GeneNetworkExplorer', () => {
   beforeEach(() => {
     vi.restoreAllMocks();
+    deployment.isStatic = false;
     window.history.replaceState({}, '', '/');
     global.fetch = vi.fn(async (url) => {
       const urlText = String(url);
@@ -129,5 +147,36 @@ describe('GeneNetworkExplorer', () => {
 
     await waitFor(() => expect(screen.getByText('CHSJ')).toBeInTheDocument());
     await waitFor(() => expect(screen.getByText('petunia')).toBeInTheDocument());
+  });
+
+  it('filters the published AN2 snapshot from the URL and when filters change', async () => {
+    deployment.isStatic = true;
+    window.history.replaceState({}, '', '?gene=AN2&conf=0.9');
+    global.fetch = vi.fn(async (url) => url.endsWith('/static-data/example-neighborhoods.json')
+      ? { ok: true, json: async () => staticExamples }
+      : { ok: false });
+
+    render(<GeneNetworkExplorer />);
+
+    await screen.findByTestId('network-data');
+    const network = () => JSON.parse(screen.getByTestId('network-data').textContent);
+    expect(network().stats).toMatchObject({ edges: 5, nodes: 6 });
+    expect(network().edges.every(edge => edge.confidence >= 0.9)).toBe(true);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Show targets' }));
+    expect(network().regulators).toEqual([]);
+    expect(network().edges.length).toBeGreaterThan(0);
+    expect(network().edges.every(edge => edge.source_id === staticExamples.AN2.gene.id)).toBe(true);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Show unsigned, non-inferred edges' }));
+    expect(network().stats).toMatchObject({ edges: 0, nodes: 1, targets: 0, regulators: 0 });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Reset confidence' }));
+    const { edges, nodes, targets, stats } = network();
+    expect(edges).toHaveLength(53);
+    expect(edges.every(edge => edge.regulation_type === 'regulation' && !edge.inferred)).toBe(true);
+    expect(stats).toMatchObject({ edges: edges.length, nodes: nodes.length, targets: targets.length, regulators: 0 });
+    expect(new Set(nodes.map(node => node.id))).toEqual(new Set([staticExamples.AN2.gene.id, ...edges.map(edge => edge.target_id)]));
+    expect(global.fetch.mock.calls.some(([url]) => url.includes('/api/v1/pathways/neighborhood/'))).toBe(false);
   });
 });

@@ -31,7 +31,7 @@ function groupSpecies(presentSymbols) {
   return { byKingdom, kingdoms };
 }
 
-export default function Sidebar({ filters, onFilterChange, onGeneSearch, loading, selectedGene, mobileOpen = false, onMobileClose }) {
+export default function Sidebar({ filters, onFilterChange, onGeneSearch, loading, selectedGene, isStaticNetwork = false, mobileOpen = false, onMobileClose }) {
   const [collapsed, setCollapsed] = useState(false);
   const [searchInput, setSearchInput] = useState('');
   const [suggestions, setSuggestions] = useState([]);
@@ -302,6 +302,7 @@ export default function Sidebar({ filters, onFilterChange, onGeneSearch, loading
           <small>{selectedSpecies.size ? `${selectedSpecies.size} species selected` : `Confidence ≥ ${confidence.toFixed(2)}`}</small>
         </summary>
         <div className="sidebar-filter-body">
+      {isStaticNetwork && <p className="sidebar-search-help">Filters apply to the published one-hop snapshot.</p>}
       <div className="sidebar-section">
         <h3 className="sidebar-title">Kingdom</h3>
         <div className="filter-group">
